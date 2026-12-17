@@ -34,6 +34,8 @@ built-in static data — safe to set at any time.
 ## 2. Endpoints
 
 - `GET  {base}/site` → site JSON (same shape the admin `/api/site` serves)
+- `GET  {base}/site` also returns `content: [{ key, value }]` from the Data Store `content` table
+  (`content_key` / `content_value` / `samithi_id` columns; `key` and `value` are reserved words).
 - `POST {base}/contact` → `{name, email, subject, message, _honey?}` →
   stores in `contact_messages`, mails the samithi inbox, `201 {ok:true}`.
   Honeypot `_honey` filled → fake `201` (spam trap).

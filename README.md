@@ -33,6 +33,7 @@ password.
 | Gallery Folders | Gallery covers, folders and captions |
 | Homepage Memories | The Memories strip on the homepage |
 | About Content | Core-activity text in About |
+| Page Content | Headings, descriptions and button labels (blank rows fall back to built-in text) |
 | Counters & Stats | The four counters under the hero |
 | Activity Levels | Percentage bars (section hides when empty) |
 | Members / Balvikas Children | Private records — never published |

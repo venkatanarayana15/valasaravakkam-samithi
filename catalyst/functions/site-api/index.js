@@ -60,6 +60,7 @@ const TABLES = {
   galleryImages: 'gallery_images',
   homegallery: 'home_gallery',
   about: 'about_sections',
+  content: 'content',
   contactMessages: 'contact_messages',
 };
 
@@ -150,7 +151,7 @@ async function readAllRows(ds, tableName) {
 
 async function handleGetSite(adminApp, res, slug, cache) {
   const ds = adminApp.datastore();
-  const [samithiRows, configRows, links, stats, activities, events, services, coordinators, cats, images, homeGallery, about] =
+  const [samithiRows, configRows, links, stats, activities, events, services, coordinators, cats, images, homeGallery, about, contentRows] =
     await Promise.all([
       readAllRows(ds, TABLES.samithis),
       readAllRows(ds, TABLES.siteconfig),
@@ -164,6 +165,7 @@ async function handleGetSite(adminApp, res, slug, cache) {
       readAllRows(ds, TABLES.galleryImages),
       readAllRows(ds, TABLES.homegallery),
       readAllRows(ds, TABLES.about),
+      readAllRows(ds, TABLES.content),
     ]);
 
   const tenant = samithiRows.find((r) => r.slug === slug);
@@ -236,6 +238,7 @@ async function handleGetSite(adminApp, res, slug, cache) {
       }
       return { heading: a.heading, items };
     }),
+    content: owned(contentRows).map((r) => ({ key: r.content_key, value: r.content_value })),
     members: [],
     balvikas: [],
   }, cache);
@@ -730,7 +733,7 @@ function pathnameOwner(path) {
 
 const CONTENT_TABLES = new Set([
   'events', 'services', 'coordinators', 'stats', 'activities',
-  'homegallery', 'about', 'gallery', 'siteconfig',
+  'homegallery', 'about', 'gallery', 'siteconfig', 'content',
 ]);
 
 // Per-collection field allowlists for writes. Unknown keys are dropped;
@@ -742,16 +745,23 @@ const WRITE_FIELDS = {
   stats: ['icon', 'value', 'label', 'suffix'],
   activities: ['name', 'value'],
   homegallery: ['src', 'title', 'description'],
+  // API/JSON names → Data Store column names (key/value are reserved words).
+  content: ['key', 'value'],
+};
+
+const WRITE_COLUMN_NAMES = {
+  content: { key: 'content_key', value: 'content_value' },
 };
 
 function sanitizeItem(collection, item) {
   if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
   const fields = WRITE_FIELDS[collection];
   if (!fields) return null;
+  const columnNames = WRITE_COLUMN_NAMES[collection] || {};
   const out = {};
   for (const k of fields) {
     if (item[k] === undefined || item[k] === null) continue;
-    out[k] = typeof item[k] === 'number' ? item[k] : String(item[k]).slice(0, 4000);
+    out[columnNames[k] || k] = typeof item[k] === 'number' ? item[k] : String(item[k]).slice(0, 4000);
   }
   return out;
 }
@@ -1208,7 +1218,7 @@ module.exports = async (req, res) => {
         }
         const writer = { ...me, samithi_id: target };
         const body = await getBody(req);
-        const tableKey = { events: 'events', services: 'services', coordinators: 'coordinators', stats: 'stats', activities: 'activities', homegallery: 'homegallery' }[collection];
+        const tableKey = { events: 'events', services: 'services', coordinators: 'coordinators', stats: 'stats', activities: 'activities', homegallery: 'homegallery', content: 'content' }[collection];
         if (tableKey) {
           await handleReplaceCollection(ds, res, collection, TABLES[tableKey], body, writer);
           return;
