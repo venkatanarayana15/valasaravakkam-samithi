@@ -29,7 +29,7 @@ export default async function TenantCategoryPage({ params }: Props) {
   const { slug, category } = await params;
   const safe = slug.toLowerCase().trim().slice(0, 64) || "valasaravakkam";
   return (
-    <div className="min-h-screen px-4 py-8 dark:bg-[#0f172a] sm:py-10 md:py-12" style={{ backgroundColor: "rgba(147, 156, 156, 0.25)" }}>
+    <div className="min-h-screen px-4 py-8 dark:bg-[#17120e] sm:py-10 md:py-12" style={{ backgroundColor: "rgba(147, 156, 156, 0.25)" }}>
       <SiteDataProvider slug={safe}>
         <TenantCategory categorySlug={category} />
       </SiteDataProvider>

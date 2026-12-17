@@ -1,26 +1,9 @@
 [
   {
-    "title": "July 4 (Fri, 5:30 PM onwards)",
-    "date": "Day 1",
-    "location": "Valasaravakkam Samithi",
-    "mapsUrl": "https://maps.app.goo.gl/8KXq7uX8tu13MUPb7",
-    "description": "Ashtotram, Bhajans, Balvikas Programs, and Narayana Seva."
-  },
-  {
-    "title": "July 5 (Sat, 7:00 AM onwards)",
-    "date": "Day 2",
-    "location": "Kankaiaman Temple",
-    "mapsUrl": "https://maps.app.goo.gl/oUpremDC6Yke7zAT8",
-    "description": "Procession, Mangala Vadhyam, Sahasranamam, Vilakku Pooja, Bhajans, Maha Mangala Aarathi & Narayana Seva."
-  },
-  {
-    "title": "July 6 (Sun, 5:30 AM onwards)",
-    "date": "Day 3",
-    "location": "Valasaravakkam Samithi",
-    "mapsUrl": "https://maps.app.goo.gl/8KXq7uX8tu13MUPb7",
-    "description": "Ratham Procession, Mangala Vadhyam, Balvikas Cultural Program, Bhajans, Maha Mangala Aarathi & Narayana Seva."
-  },
-  {
-    "title": "Sri Sathya Sai Ratha Mahotsavam – Valasaravakkam Samithi"
+    "title": "Nagasankirtan",
+    "description": "Behalf of margazhi month we are doing 30days of Nagarsankirtan every morning at 5AM from 16th December to 14th January",
+    "startsAt": "2026-12-16T05:15:00+05:30",
+    "endsAt": "2027-01-14T05:15:00+05:30",
+    "location": "update on group"
   }
 ]

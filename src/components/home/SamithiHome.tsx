@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import Hero from "@/components/home/Hero";
+import ThisWeek from "@/components/home/ThisWeek";
 import Stats from "@/components/home/Stats";
-import Activities from "@/components/home/Activities";
 import UpcomingEvents from "@/components/home/UpcomingEvents";
 import Memories from "@/components/home/Memories";
 import Services from "@/components/home/Services";
+import BalvikasHighlight from "@/components/home/BalvikasHighlight";
 import Coordinators from "@/components/home/Coordinators";
 import AboutSection from "@/components/home/AboutSection";
 import ContactSection from "@/components/home/ContactSection";
@@ -17,7 +18,7 @@ export function TenantNotFound() {
   const { slug, tenantError } = useSiteData();
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-6 py-16 text-center">
-      <p className="font-display text-lg font-bold uppercase tracking-wide text-[#272829] dark:text-gray-100">
+      <p className="font-display text-lg font-bold uppercase tracking-wide text-[#2B2118] dark:text-gray-100">
         {tenantError === 'suspended' ? 'Samithi Unavailable' : 'Samithi Not Found'}
       </p>
       <p className="mt-3 text-sm leading-relaxed text-muted dark:text-gray-400">
@@ -41,13 +42,14 @@ export function SamithiSections() {
   return (
     <>
       <Hero />
-      <Stats />
-      <Activities />
+      <ThisWeek />
       <UpcomingEvents />
-      <Memories />
       <Services />
-      <Coordinators />
+      <BalvikasHighlight />
       <AboutSection />
+      <Memories />
+      <Coordinators />
+      <Stats />
       <ContactSection />
     </>
   );

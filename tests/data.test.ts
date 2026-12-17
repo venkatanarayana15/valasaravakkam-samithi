@@ -7,6 +7,7 @@ import {
   coordinators,
   asset,
   ASSET_BASE,
+  normalizeMapsEmbed,
 } from "@/lib/data";
 
 describe("siteConfig", () => {
@@ -18,23 +19,40 @@ describe("siteConfig", () => {
   });
 
   it("uses https for every external URL", () => {
-    const urls = [siteConfig.whatsapp, siteConfig.youtube, siteConfig.mapsEmbed];
+    const urls = [siteConfig.whatsappGroup, siteConfig.youtube, siteConfig.mapsEmbed, siteConfig.mapsDirections];
     for (const u of urls) expect(u.startsWith("https://")).toBe(true);
   });
 });
 
+describe("normalizeMapsEmbed", () => {
+  it("rewrites the legacy output=embed URL to the direct embed endpoint", () => {
+    expect(normalizeMapsEmbed("https://www.google.com/maps?q=Chennai&output=embed")).toBe(
+      "https://www.google.com/maps/embed?pb=!1m2!2m1!1sChennai"
+    );
+  });
+
+  it("keeps already-direct and non-Google URLs unchanged", () => {
+    const direct = "https://www.google.com/maps/embed?pb=!1m2!2m1!1sChennai";
+    expect(normalizeMapsEmbed(direct)).toBe(direct);
+    expect(normalizeMapsEmbed("https://example.com/map")).toBe("https://example.com/map");
+  });
+});
+
 describe("navLinks", () => {
-  it("targets sections that exist as ids on the home page markup contract", () => {
-    // Every hash link must map to a real section id — Broken section anchors
+  it("every link is a real hash section on the home page or an app route", () => {
+    // Every hash link must map to a real section id — broken section anchors
     // silently kill the BottomNav/SiteHeader active-state highlighting.
-    for (const l of navLinks) expect(l.href).toMatch(/^\/#[\w-]+$/);
-    const ids = navLinks.map((l) => l.href.replace(/^\/#/, ""));
+    for (const l of navLinks) expect(l.href).toMatch(/^(\/#[\w-]+|\/[\w-]+)$/);
+    const ids = navLinks
+      .filter((l) => l.href.startsWith("/#"))
+      .map((l) => l.href.replace(/^\/#/, ""));
     expect(ids).toContain("hero");
     expect(ids).toContain("contact");
+    expect(navLinks.map((l) => l.href)).toContain("/gallery");
   });
 
   it("uses icons that the header/footer icon maps understand", () => {
-    const known = ["bi-house", "bi-file-earmark-text", "bi-images", "bi-hdd-stack", "bi-person", "bi-envelope"];
+    const known = ["bi-house", "bi-file-earmark-text", "bi-images", "bi-hdd-stack", "bi-mortarboard", "bi-people", "bi-person", "bi-envelope"];
     for (const l of navLinks) expect(known).toContain(l.icon);
   });
 });
@@ -66,19 +84,22 @@ describe("galleryCategories", () => {
 });
 
 describe("coordinators", () => {
-  it("every coordinator has name, role and image", () => {
+  it("every coordinator has name and role, and any photo is a real asset path", () => {
     for (const c of coordinators) {
       expect(c.name.trim()).toBeTruthy();
       expect(c.role.trim()).toBeTruthy();
-      expect(c.image.startsWith(`${ASSET_BASE}/assets/`)).toBe(true);
+      // Empty image = the UI shows an initials avatar instead of a fake photo.
+      if (c.image) {
+        expect(c.image.startsWith(`${ASSET_BASE}/assets/`)).toBe(true);
+      }
     }
   });
 });
 
 describe("asset()", () => {
   it("encodes unsafe characters in paths (spaces in filenames)", () => {
-    const url = asset("/assets/img/gallery/balvikas/summer camp.jpg");
+    const url = asset("/assets/img/example folder/photo one.jpg");
     expect(url).not.toContain(" ");
-    expect(url).toContain("summer%20camp.jpg");
+    expect(url).toContain("example%20folder/photo%20one.jpg");
   });
 });

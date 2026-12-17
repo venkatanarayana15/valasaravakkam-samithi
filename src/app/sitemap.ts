@@ -57,6 +57,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
+    {
+      url: `${SITE_URL}/balvikas`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.9,
+    },
     // Surface the organisation's most important entity pages explicitly so
     // Google knows they exist even before internal link equity builds up.
     {
@@ -94,6 +100,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
       changeFrequency: "yearly" as const,
       priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/privacy`,
+      lastModified: now,
+      changeFrequency: "yearly" as const,
+      priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}/terms`,
+      lastModified: now,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    },
+    {
+      url: `${SITE_URL}/accessibility`,
+      lastModified: now,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
     },
     // Multi-tenant samithi pages — live list when the function is reachable,
     // otherwise the built-in KNOWN_SLUGS (never empty, so crawlers always

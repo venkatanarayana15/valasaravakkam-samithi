@@ -34,40 +34,55 @@ test.describe("admin SPA", () => {
     await page.context().close();
   });
 
-  test("dashboard renders with live counts and template picker", async () => {
+  test("dashboard renders clear section cards with live counts", async () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { name: "Samithi Admin" })).toBeVisible();
 
     const view = page.locator("#view");
     await expect(view).toContainText("Welcome back");
-    await expect(view).toContainText("Total Content Items");
+    await expect(view).toContainText("Website content");
+    await expect(view).toContainText("Settings");
 
-    // Live counts from the seeded data dir.
-    await expect(page.locator(".dashboard-grid .stat-card").first()).toBeVisible();
+    // One card per manageable area, each explaining what it changes.
+    await expect(page.locator(".manage-card").first()).toBeVisible();
+    await expect(page.locator(".manage-card").filter({ hasText: "Upcoming Events" })).toBeVisible();
+    await expect(page.locator(".manage-card").filter({ hasText: "Site Settings" })).toBeVisible();
 
-    // Template picker switches dashboards.
-    await page.locator(".template-btn").nth(1).click();
-    await expect(page.locator(".dashboard-compact")).toBeVisible();
-    await page.locator(".template-btn").nth(2).click();
-    await expect(page.locator(".dashboard-analytics")).toBeVisible();
-    await page.locator(".template-btn").nth(0).click();
-    await expect(page.locator(".dashboard-compact")).toHaveCount(0);
+    // A card opens its section.
+    await page.locator(".manage-card").filter({ hasText: "Upcoming Events" }).click();
+    await expect(page.locator("#breadcrumb")).toContainText("Upcoming Events");
   });
 
   test("sidebar navigation lists every collection with counts", async () => {
     await page.goto("/");
     const nav = page.locator("#nav");
-    // Accessible names carry an emoji prefix ("🖼️ Gallery"), so match by text
-    // content instead — with hasText scoping to avoid the Gallery/Home-Gallery
-    // substring collision.
-    for (const label of ["Dashboard", "Site Settings", "Upcoming Events", "Services", "Coordinators", "Stats", "Members", "Balvikas Children"]) {
+    // Accessible names carry an emoji prefix ("🖼️ Gallery Folders"), so match
+    // by text content instead.
+    for (const label of ["Dashboard", "Site Settings", "Upcoming Events", "Weekly Services", "Coordinators", "Counters & Stats", "Members", "Balvikas Children"]) {
       await expect(nav.getByRole("button").filter({ hasText: label })).toBeAttached();
     }
-    // Button text = icon + label + count ("🖼️Gallery1"), so /Gallery/ matches
-    // both gallery collections; assert both exist and are distinct.
-    await expect(nav.getByRole("button").filter({ hasText: /Gallery/ })).toHaveCount(2);
+    // Gallery and Homepage Memories are distinct destinations.
+    await expect(nav.getByRole("button").filter({ hasText: "Gallery Folders" })).toHaveCount(1);
+    await expect(nav.getByRole("button").filter({ hasText: "Homepage Memories" })).toHaveCount(1);
     // Counts render next to collection labels.
     await expect(nav.locator(".count").first()).toBeVisible();
+  });
+
+  test("live content chip shows the samithi and reload pulls external changes", async ({ request }) => {
+    await page.goto("/");
+    await expect(page.locator("#live-source")).toContainText("Live · Valasaravakkam Samithi");
+
+    // Simulate another convenor editing the same live store.
+    const headers = { Authorization: `Bearer ${ADMIN_TOKEN}` };
+    const current = await (await request.get(`${ADMIN_URL}/api/services`, { headers })).json();
+    current.push({ icon: "fa-om", title: "E2E Reloaded Service", description: "Added outside the SPA." });
+    const put = await request.put(`${ADMIN_URL}/api/services`, { headers, data: current });
+    expect(put.ok()).toBeTruthy();
+
+    // The admin reloads the live content instead of keeping its login snapshot.
+    await page.locator("#reload-live").click();
+    await page.locator("#nav").getByRole("button").filter({ hasText: /Weekly Services/ }).click();
+    await expect(page.locator("#view")).toContainText("E2E Reloaded Service");
   });
 
   test("theme toggle persists dark mode", async () => {
@@ -113,7 +128,102 @@ test.describe("admin SPA", () => {
 
     // Save-all persists to the backend and the save-state clears the dirty flag.
     await page.locator("#save-all").click();
-    await expect(page.locator("#save-state")).toContainText(/saved/i, { timeout: 15_000 });
+    await expect(page.locator("#save-state")).toContainText("All changes saved", { timeout: 15_000 });
+  });
+
+  test("event editor round-trips start/end times and draft→publish bar", async () => {
+    await page.goto("/");
+    await page.locator("#nav").getByRole("button").filter({ hasText: "Upcoming Events" }).click();
+    await page.getByRole("button", { name: /Add Event/ }).click();
+
+    const overlay = page.locator(".overlay");
+    await expect(overlay).toBeVisible();
+    await overlay.locator('[name="title"]').fill("E2E Dated Event");
+    await overlay.locator('[name="startsAt"]').fill("2027-01-15T17:30");
+    await overlay.locator('[name="endsAt"]').fill("2027-01-15T21:00");
+    await expect(overlay.locator(".aside-note")).toContainText(/Visible on the site until/i);
+
+    await overlay.getByRole("button", { name: /Create/ }).click();
+    await expect(overlay).toBeHidden();
+    await expect(page.locator("#publish-bar")).toBeVisible();
+
+    await page.locator("#publish-save").click();
+    await expect(page.locator("#save-state")).toContainText("All changes saved", { timeout: 15_000 });
+    await expect(page.locator("#publish-bar")).toBeHidden();
+
+    const headers = { Authorization: `Bearer ${ADMIN_TOKEN}` };
+    const saved = await (await page.request.get(`${ADMIN_URL}/api/events`, { headers })).json();
+    const event = saved.find((e: { title?: string }) => e.title === "E2E Dated Event");
+    expect(event?.startsAt).toBe("2027-01-15T17:30:00+05:30");
+    expect(event?.endsAt).toBe("2027-01-15T21:00:00+05:30");
+
+    // Reopening shows the same local values in the date/time pickers.
+    await page.locator(".row").filter({ hasText: "E2E Dated Event" }).getByRole("button", { name: /Edit/ }).click();
+    await expect(overlay).toBeVisible();
+    await expect(overlay.locator('[name="startsAt"]')).toHaveValue("2027-01-15T17:30");
+    await expect(overlay.locator('[name="endsAt"]')).toHaveValue("2027-01-15T21:00");
+    await page.keyboard.press("Escape");
+    await expect(overlay).toBeHidden();
+  });
+
+  test("site settings tabs show live values and switch panels", async () => {
+    await page.goto("/");
+    await page.locator("#nav").getByRole("button").filter({ hasText: "Site Settings" }).click();
+
+    await expect(page.locator(".settings-tab.active")).toContainText("Identity");
+    await expect(page.locator("#sc-name")).toHaveValue("Valasaravakkam Samithi");
+    await expect(page.locator(".settings-preview-name")).toContainText("Valasaravakkam Samithi");
+
+    await page.locator(".settings-tab").filter({ hasText: "Contact" }).click();
+    await expect(page.locator(".settings-tab.active")).toContainText("Contact");
+    await expect(page.locator("#sc-email")).toHaveValue("valasaravakkamsamithi1@gmail.com");
+
+    await page.locator(".settings-tab").filter({ hasText: "Navigation" }).click();
+    const site = await (await page.request.get(`${ADMIN_URL}/api/site`)).json();
+    await expect(page.locator(".settings-panel:visible .repeat-row")).toHaveCount(site.siteconfig.navLinks.length);
+  });
+
+  test("gallery folder editor uploads photos, reorders them and persists", async () => {
+    const headers = { Authorization: `Bearer ${ADMIN_TOKEN}` };
+    const png = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+      "base64",
+    );
+
+    await page.goto("/");
+    await page.locator("#nav").getByRole("button").filter({ hasText: "Gallery Folders" }).click();
+    await page.locator(".row").first().getByRole("button", { name: /Edit/ }).click();
+
+    const overlay = page.locator(".overlay");
+    await expect(overlay).toBeVisible();
+    const cards = overlay.locator(".gallery-edit-card");
+    const before = await cards.count();
+
+    // Upload two photos through the gallery editor's multi-file dropzone.
+    const fileInput = overlay.locator('.image-drop input[type="file"]');
+    for (const [i, name] of ["e2e-gallery-a.png", "e2e-gallery-b.png"].entries()) {
+      const uploaded = page.waitForResponse(
+        (r) => r.url().includes("/api/upload") && r.request().method() === "POST",
+      );
+      await fileInput.setInputFiles({ name, mimeType: "image/png", buffer: png });
+      expect((await uploaded).status()).toBe(200);
+      await expect(cards).toHaveCount(before + i + 1, { timeout: 10_000 });
+    }
+
+    await expect(cards.first().locator("img")).toHaveAttribute("src", /\/uploads\//);
+    await expect(cards.first().getByRole("button", { name: /Move left/i })).toBeDisabled();
+    await expect(cards.first().getByRole("button", { name: /Move right/i })).toBeEnabled();
+    await expect(cards.last().getByRole("button", { name: /Move right/i })).toBeDisabled();
+
+    await overlay.getByRole("button", { name: /Save folder/ }).click();
+    await expect(overlay).toBeHidden();
+    await expect(page.locator("#publish-bar")).toBeVisible();
+
+    await page.locator("#publish-save").click();
+    await expect(page.locator("#save-state")).toContainText("All changes saved", { timeout: 15_000 });
+
+    const gallery = await (await page.request.get(`${ADMIN_URL}/api/gallery`, { headers })).json();
+    expect(gallery[0].images.length).toBe(before + 2);
   });
 
   test("command palette opens with Ctrl+K and navigates", async ({ page }) => {
@@ -129,9 +239,9 @@ test.describe("admin SPA", () => {
 
   test("upload flow accepts a PNG and stores it server-side", async () => {
     await page.goto("/");
-    await page.locator("#nav").getByRole("button").filter({ hasText: /Home Gallery/ }).click();
+    await page.locator("#nav").getByRole("button").filter({ hasText: /Homepage Memories/ }).click();
     await page.locator("#quick-add-btn").click();
-    await page.locator("#quick-add-dropdown").locator(".quick-add-item").filter({ hasText: /Add Home Gallery/ }).click();
+    await page.locator("#quick-add-dropdown").locator(".quick-add-item").filter({ hasText: /Add Homepage Memory/ }).click();
 
     const overlay = page.locator(".overlay");
     await expect(overlay).toBeVisible();

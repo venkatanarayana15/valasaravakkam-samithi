@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BsZoomIn } from "react-icons/bs";
 import { BsChevronLeft } from "react-icons/bs";
 import type { GalleryCategory } from "@/lib/data";
 import { useSiteData } from "@/lib/site-data";
@@ -11,86 +10,110 @@ import { tenantBasePath } from "@/lib/tenants";
 import Lightbox from "@/components/Lightbox";
 import TiltCard from "@/components/TiltCard";
 import DownloadButton from "@/components/DownloadButton";
+import SectionTitle from "@/components/SectionTitle";
 
 export default function CategoryGallery({ category }: { category: GalleryCategory }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const { slug } = useSiteData();
+  // Children's photos are never offered as downloads.
+  const privatePhotos = category.slug === "balvikas";
 
   return (
     <>
-      <Link
-        href={`${tenantBasePath(slug)}/gallery`}
-        className="mb-6 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 font-bold text-white transition hover:bg-primary-dark"
-      >
-        <BsChevronLeft className="text-xl" />
-        Back to gallery
-      </Link>
-
-      <div className="mb-10 text-center">
-        <h1 className="text-gradient-static font-display text-3xl font-bold dark:text-blue-400 sm:text-4xl">
-          {category.label} Gallery
-        </h1>
-        <div className="mx-auto mt-3 flex items-center justify-center gap-2">
-          <span className="h-[2px] w-10 rounded-full bg-gradient-to-r from-transparent to-[#38bdf8] sm:w-14" />
-          <span className="divider-dot h-2 w-2 rounded-full bg-[#38bdf8]" />
-          <span className="h-[2px] w-10 rounded-full bg-gradient-to-l from-transparent to-[#38bdf8] sm:w-14" />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Link
+            href={`${tenantBasePath(slug)}/gallery`}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#6B1F2A]/20 bg-white/85 px-5 py-2.5 text-sm font-bold text-primary-dark shadow-sm backdrop-blur transition hover:bg-primary hover:text-white dark:border-white/15 dark:bg-white/5 dark:text-[#e0c46a] dark:hover:bg-primary dark:hover:text-white"
+          >
+            <BsChevronLeft className="text-xl" aria-hidden="true" />
+            Back to gallery
+          </Link>
+          <span aria-hidden="true" className="hidden text-muted sm:inline">/</span>
+          <span className="hidden truncate font-display text-lg font-bold text-[#2B2118] dark:text-gray-100 sm:inline">
+            {category.label}
+          </span>
         </div>
-        <p className="mx-auto mt-4 max-w-2xl text-[15px] text-muted dark:text-gray-400">
-          {category.description}
-        </p>
+        <span className="rounded-full bg-[#C9A227]/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#7a5d0e] dark:bg-amber-400/15 dark:text-amber-300">
+          {category.images.length} photo{category.images.length === 1 ? "" : "s"}
+        </span>
       </div>
+
+      <SectionTitle
+        level={1}
+        eyebrow="Gallery Folder"
+        title={`${category.label} Gallery`}
+        description={category.description}
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3 lg:gap-7">
         {category.images.map((image, i) => (
-          <TiltCard key={image.src} maxTilt={9} scale={1.04}>
-            <div className="shine group relative block w-full overflow-hidden rounded-xl shadow-md transition-shadow duration-300 hover:shadow-2xl hover:shadow-[#1e64d8]/25">
-              <button
-                type="button"
-                aria-label={`View ${image.title} in lightbox`}
-                onClick={() => setLightboxIndex(i)}
-                className="relative block w-full cursor-pointer"
-              >
-                <div className="relative aspect-[4/3] w-full">
-                  <Image
-                    src={image.src}
-                    alt={image.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover transition duration-500 group-hover:scale-110"
-                  />
-                </div>
-              </button>
-              <div className="pointer-events-none absolute inset-0 flex flex-col justify-between bg-black/0 p-2.5 opacity-0 transition duration-300 group-hover:bg-black/40 group-hover:opacity-100">
-                <span className="tilt-pop self-start rounded bg-primary px-3 py-1 text-sm font-bold text-white">
-                  {image.title}
-                </span>
-                <div className="flex items-end justify-between">
-                  <span className="tilt-pop rounded bg-black/60 px-2.5 py-1.5 text-sm text-white">
-                    {image.description}
-                  </span>
-                  <DownloadButton
-                    href={image.src}
-                    label={`Download ${image.title}`}
-                    className="tilt-pop pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary/80 text-lg text-white transition hover:bg-primary"
-                  />
+          <div key={image.src} className={i === 0 && category.images.length > 1 ? "sm:col-span-2 lg:col-span-2" : ""}>
+            <TiltCard maxTilt={7} scale={1.03}>
+              <div className="shine group relative block h-full w-full overflow-hidden rounded-[1.25rem] border border-[#6B1F2A]/10 bg-white shadow-lg shadow-amber-950/5 transition duration-300 hover:shadow-2xl hover:shadow-primary/15 dark:border-white/10 dark:bg-[#2a211a]">
+                <button
+                  type="button"
+                  aria-label={`View ${image.title} in lightbox`}
+                  onClick={() => setLightboxIndex(i)}
+                  className="relative block w-full cursor-pointer"
+                >
+                  <div
+                    className={`relative w-full bg-slate-200 dark:bg-slate-700 ${
+                      i === 0 && category.images.length > 1 ? "aspect-[16/10] sm:aspect-[16/9]" : "aspect-[4/3]"
+                    }`}
+                  >
+                    <Image
+                      src={image.src}
+                      alt={`${image.title} – ${image.description}`}
+                      fill
+                      sizes={
+                        i === 0 && category.images.length > 1
+                          ? "(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 66vw"
+                          : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      }
+                      className="object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                </button>
+                {/* Always-visible caption: hover-only text is unreachable on
+                    touch screens and by keyboard. */}
+                <div className="flex items-start justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-base font-bold text-[#2B2118] dark:text-slate-100">
+                      {image.title}
+                    </p>
+                    <p className="truncate text-xs text-muted dark:text-slate-400">
+                      {image.description}
+                    </p>
+                  </div>
+                  {!privatePhotos && (
+                    <DownloadButton
+                      href={image.src}
+                      label={`Download ${image.title}`}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg text-primary transition hover:bg-primary hover:text-white dark:bg-primary/20 dark:text-[#e0c46a] dark:hover:bg-primary dark:hover:text-white"
+                    />
+                  )}
                 </div>
               </div>
-              <span
-                aria-hidden="true"
-                className="tilt-pop pointer-events-none absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full bg-primary/80 text-white opacity-0 transition group-hover:opacity-100"
-              >
-                <BsZoomIn />
-              </span>
-            </div>
-          </TiltCard>
+            </TiltCard>
+          </div>
         ))}
       </div>
+
+      <p className="mt-6 text-center text-xs leading-relaxed text-muted dark:text-gray-400">
+        Please do not re-publish photos of children. Parents can ask for a photo to be removed via the{" "}
+        <Link href="/privacy" className="underline underline-offset-2">
+          privacy notice
+        </Link>
+        .
+      </p>
 
       <Lightbox
         images={category.images}
         index={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onNavigate={setLightboxIndex}
+        canDownload={() => !privatePhotos}
       />
     </>
   );

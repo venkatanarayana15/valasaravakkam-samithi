@@ -5,12 +5,14 @@ import {
   stats as staticStats,
   activityLevels as staticActivityLevels,
   upcomingEvents as staticUpcomingEvents,
+  upcomingOnly,
   services as staticServices,
   coordinators as staticCoordinators,
   galleryCategories as staticGalleryCategories,
   homeGalleryImages as staticHomeGalleryImages,
   aboutSections as staticAboutSections,
 } from "./data";
+import { contentDefaults } from "./content-defaults";
 
 export const THEMES = ['theme-1', 'theme-2', 'theme-3', 'theme-4', 'theme-5'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -65,6 +67,8 @@ export type SiteData = {
   // Managed in the CMS; token-gated server-side and not rendered publicly.
   members: unknown[];
   balvikas: unknown[];
+  /** Editable page copy (admin "Page Content" collection), keyed by dotted id. */
+  content: Record<string, string>;
 };
 
 export const FALLBACK: SiteData = {
@@ -76,7 +80,9 @@ export const FALLBACK: SiteData = {
   navLinks: staticNavLinks,
   stats: staticStats,
   activityLevels: staticActivityLevels,
-  upcomingEvents: staticUpcomingEvents,
+  // Past events are dropped at render time so a stale festival can never be
+  // shown as "upcoming" again (homepage and chat share this list).
+  upcomingEvents: upcomingOnly(staticUpcomingEvents),
   services: staticServices,
   coordinators: staticCoordinators,
   galleryCategories: staticGalleryCategories,
@@ -84,6 +90,7 @@ export const FALLBACK: SiteData = {
   aboutSections: staticAboutSections,
   members: [],
   balvikas: [],
+  content: contentDefaults,
 };
 
 type ApiShape = Record<string, unknown>;
@@ -98,6 +105,18 @@ function pick<T>(api: ApiShape, key: string, fallback: T): T {
   return Object.prototype.hasOwnProperty.call(api, key) && Array.isArray(api[key])
     ? (api[key] as T)
     : fallback;
+}
+
+/** CMS copy rows override the shipped defaults; blank values are ignored. */
+function copyMap(api: ApiShape): Record<string, string> {
+  const out = { ...contentDefaults };
+  const rows = Array.isArray(api.content) ? (api.content as { key?: unknown; value?: unknown }[]) : [];
+  for (const row of rows) {
+    if (!row || typeof row.key !== "string" || !row.key.trim()) continue;
+    if (typeof row.value !== "string" || !row.value.trim()) continue;
+    out[row.key] = row.value;
+  }
+  return out;
 }
 
 export function mergeApi(api: ApiShape | null): SiteData {
@@ -115,11 +134,11 @@ export function mergeApi(api: ApiShape | null): SiteData {
     tenantError: null,
     theme: asTheme(samithi?.theme),
     siteConfig: sc?.siteConfig ? { ...staticSiteConfig, ...sc.siteConfig } : staticSiteConfig,
-    socialLinks: Array.isArray(sc?.socialLinks) ? sc.socialLinks : staticSocialLinks,
-    navLinks: Array.isArray(sc?.navLinks) ? sc.navLinks : staticNavLinks,
+    socialLinks: Array.isArray(sc?.socialLinks) && sc.socialLinks.length ? sc.socialLinks : staticSocialLinks,
+    navLinks: Array.isArray(sc?.navLinks) && sc.navLinks.length ? sc.navLinks : staticNavLinks,
     stats: pick(api, "stats", staticStats),
     activityLevels: pick(api, "activities", staticActivityLevels),
-    upcomingEvents: pick(api, "events", staticUpcomingEvents),
+    upcomingEvents: upcomingOnly(pick(api, "events", staticUpcomingEvents)),
     services: pick(api, "services", staticServices),
     coordinators: pick(api, "coordinators", staticCoordinators),
     galleryCategories: pick(api, "gallery", staticGalleryCategories),
@@ -127,5 +146,6 @@ export function mergeApi(api: ApiShape | null): SiteData {
     aboutSections: pick(api, "about", staticAboutSections),
     members: pick(api, "members", [] as unknown[]),
     balvikas: pick(api, "balvikas", [] as unknown[]),
+    content: copyMap(api),
   };
 }

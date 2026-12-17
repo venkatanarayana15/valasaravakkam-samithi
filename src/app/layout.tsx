@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Raleway } from "next/font/google";
+import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 import BottomNav from "@/components/BottomNav";
@@ -11,19 +11,19 @@ import { DarkModeProvider } from "@/lib/dark-mode";
 import { asset, siteConfig } from "@/lib/data";
 import { SITE_URL } from "@/lib/seo";
 
-// Only the weights actually used in the UI (font-light/normal/medium/
-// semibold/bold/extrabold) — the previous all-9-weights × 2-families setup
-// shipped ~18 font files per visitor.
-const poppins = Poppins({
-  variable: "--font-poppins",
+// Only the weights actually used in the UI. Inter is the body/UI face
+// (larger, elder-friendly base size set in globals.css); Fraunces carries
+// the sacred display headings.
+const inter = Inter({
+  variable: "--font-inter",
   weight: ["300", "400", "500", "600", "700", "800"],
   subsets: ["latin"],
   display: "swap",
 });
 
-const raleway = Raleway({
-  variable: "--font-raleway",
-  weight: ["400", "500", "600", "700", "800"],
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  weight: ["500", "600", "700", "800", "900"],
   subsets: ["latin"],
   display: "swap",
 });
@@ -137,7 +137,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${poppins.variable} ${raleway.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${fraunces.variable} antialiased`}>
       <head>
         {/* Prevent flash of wrong theme on load */}
         <script

@@ -21,7 +21,7 @@ export default async function GalleryPage() {
   const { galleryCategories } = await getServerSiteData();
   const categories = galleryCategories;
   return (
-    <div className="min-h-screen px-4 py-12 dark:bg-[#0f172a] sm:py-16 md:py-20" style={{ backgroundColor: "rgba(147, 156, 156, 0.25)" }}>
+    <div className="min-h-screen bg-surface px-4 py-12 dark:bg-[#17120e] sm:py-16 md:py-20">
       <JsonLd graph={buildGalleryJsonLd(categories)} id="jsonld-gallery" />
       <GalleryFolderGrid categories={categories} basePath="" />
     </div>

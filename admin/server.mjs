@@ -43,6 +43,7 @@ const COLLECTIONS = [
   "activities",
   "about",
   "homegallery",
+  "content",
 ];
 
 const MIME = {
@@ -207,12 +208,25 @@ async function handleDevApi(req, res, pathname) {
     return;
   }
 
+  // PUT /api/content (no sub-path) — local console saves the whole rows array.
+  if (req.method === "PUT" && pathname === "/api/content") {
+    const body = await readBody(req).then((b) => { try { return JSON.parse(b.toString("utf8")); } catch { return {}; } });
+    const rows = Array.isArray(body) ? body : Array.isArray(body.items) ? body.items : null;
+    if (!rows) {
+      send(res, 400, { error: "items must be an array" });
+      return;
+    }
+    writeCollection("content", rows);
+    send(res, 200, { ok: true, length: rows.length });
+    return;
+  }
+
   // PUT /api/content/:collection — replace this tenant's rows.
   const cm = pathname.match(/^\/api\/content\/([^/]+)$/);
   if (req.method === "PUT" && cm) {
     const collection = cm[1];
     const body = await readBody(req).then((b) => { try { return JSON.parse(b.toString("utf8")); } catch { return {}; } });
-    const simple = { events: 1, services: 1, coordinators: 1, stats: 1, activities: 1, homegallery: 1 };
+    const simple = { events: 1, services: 1, coordinators: 1, stats: 1, activities: 1, homegallery: 1, content: 1 };
     if (simple[collection]) {
       if (!Array.isArray(body.items)) {
         send(res, 400, { error: "items must be an array" });
@@ -262,7 +276,7 @@ async function handleDevApi(req, res, pathname) {
         siteConfig: { ...(cur.siteConfig || {}), ...(body.siteConfig || {}) },
         socialLinks: Array.isArray(body.socialLinks) ? body.socialLinks : cur.socialLinks || [],
       };
-      if (cur.navLinks) next.navLinks = cur.navLinks;
+      next.navLinks = Array.isArray(body.navLinks) ? body.navLinks : cur.navLinks;
       writeCollection("siteconfig", next);
       send(res, 200, { ok: true });
       return;
@@ -404,6 +418,26 @@ const server = http.createServer(async (req, res) => {
       });
       fs.createReadStream(file).pipe(res);
       return;
+    }
+
+    // ---- Site assets (dev convenience) ----
+    // When the admin console is opened directly on its own port (without the
+    // Next.js proxy) preview <img> tags still point at /assets/img/... . Serve
+    // the website's public assets read-only when the folder is present so
+    // image previews and pickers work in both modes.
+    if (req.method === "GET" && pathname.startsWith("/assets/")) {
+      const siteAssets = path.resolve(__dirname, "..", "public", "assets");
+      const file = path.resolve(siteAssets, pathname.replace("/assets/", ""));
+      if (fs.existsSync(siteAssets) && isInside(siteAssets, file) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+        const ext = path.extname(file).toLowerCase();
+        res.writeHead(200, {
+          "Content-Type": MIME[ext] || "application/octet-stream",
+          "Cache-Control": "public, max-age=300",
+          "X-Content-Type-Options": "nosniff",
+        });
+        fs.createReadStream(file).pipe(res);
+        return;
+      }
     }
 
     // ---- Health ----

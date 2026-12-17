@@ -107,7 +107,16 @@ function toPostalAddress(raw: string | undefined): Record<string, string> {
  */
 export function buildHomeJsonLd(
   data: {
-    upcomingEvents: { title: string; date?: string; description?: string; location?: string; mapsUrl?: string }[];
+    upcomingEvents: {
+      title: string;
+      startsAt?: string;
+      endsAt?: string;
+      date?: string;
+      description?: string;
+      location?: string;
+      address?: string;
+      mapsUrl?: string;
+    }[];
   },
   tenant?: TenantOrg,
 ): JsonLdGraph {
@@ -154,27 +163,19 @@ export function buildHomeJsonLd(
       ? {
           "@type": "Place",
           name: e.location,
-          address: e.location,
+          address: e.address || e.location,
         }
       : undefined,
-    // Dates arrive as free text from the CMS ("Day 1", "July 4 (Fri …)").
-    // Only emit a real date when parseable, else omit (never emit garbage).
-    ...(e.date && !/^(day|save the date)/i.test(e.date)
-      ? { startDate: parseLooseDate(e.date) }
-      : {}),
+    // Only real ISO dates from the CMS are emitted; free-text labels like
+    // "Day 1" or "Save the date" are not dates and are skipped.
+    ...(e.startsAt ? { startDate: e.startsAt } : {}),
+    ...(e.endsAt ? { endDate: e.endsAt } : {}),
     url: e.mapsUrl || `${orgUrl}/#upcoming-events`,
     image: `${SITE_URL}/assets/img/sathya-sai-100-years-logo.png`,
     organizer: { "@id": orgId },
   }));
 
   return [org, ...events];
-}
-
-function parseLooseDate(input: string): string | undefined {
-  const cleaned = input.replace(/\(.*?\)/g, "").trim();
-  const parsed = new Date(`${cleaned} ${new Date().getFullYear()}`);
-  if (Number.isNaN(parsed.getTime())) return undefined;
-  return parsed.toISOString().split("T")[0];
 }
 
 /** JSON-LD for gallery pages (ImageGallery + breadcrumb). */

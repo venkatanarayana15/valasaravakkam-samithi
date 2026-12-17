@@ -74,9 +74,12 @@ Artifacts (traces, videos, HTML report) land in gitignored `qa-runs/`.
 2. **CSP blocked the contact-form fallback** — `connect-src` did not include
    `formsubmit.co`, so the FormSubmit failover could never fire in a real
    browser. Added (aligns with the already-reviewed `form-action` exception).
-3. **COEP `require-corp` blocked the Google Maps embed**
-   (ERR_BLOCKED_BY_RESPONSE). Switched to `credentialless` — same isolation,
-   embeds load.
+3. **COEP blocked the Google Maps embed** (ERR_BLOCKED_BY_RESPONSE).
+   `require-corp` was replaced by `credentialless`, which Chrome still blocks;
+   the header was removed entirely since the site needs no cross-origin
+   isolation. The map URL was also moved to the direct `/maps/embed?pb=…`
+   endpoint because `maps?q=…&output=embed` now redirects with
+   `X-Frame-Options: SAMEORIGIN`.
 4. **Lightbox focus restore** — after arrow-key navigation, closing the dialog
    restored focus to a detached node (dropped to `<body>`). Invoker is now
    captured once per open, not per navigation.
@@ -85,7 +88,7 @@ Artifacts (traces, videos, HTML report) land in gitignored `qa-runs/`.
 
 ## Implemented controls
 
-### Public site headers (`next.config.mjs`)
+### Public site headers (`next.config.ts`)
 - **HSTS** — `max-age=31536000; includeSubDomains; preload`.
 - **X-Frame-Options: DENY** — prevents clickjacking of the whole site.
 - **X-Content-Type-Options: nosniff** — blocks MIME-type sniffing.
@@ -93,9 +96,9 @@ Artifacts (traces, videos, HTML report) land in gitignored `qa-runs/`.
 - **Permissions-Policy** — disables camera, microphone, geolocation, and
   Federated Learning of Cohorts (FLoC) at the browser level.
 - **X-Permitted-Cross-Domain-Policies: none** — blocks cross-domain policy files.
-- **COOP/COEP/CORP** — `same-origin` / `credentialless` / `same-origin` for
-  process isolation. COEP `credentialless` (not `require-corp`) so the
-  Google Maps and YouTube embeds are not blocked with ERR_BLOCKED_BY_RESPONSE.
+- **COOP/CORP** — `same-origin` / `same-origin` for process isolation. No
+  COEP: `credentialless` still blocks the Google Maps embed with
+  ERR_BLOCKED_BY_RESPONSE, and cross-origin isolation is not needed here.
 - **Content-Security-Policy** — strict default-src `'self'`, with narrowly
   scoped allowances for Google Fonts, YouTube embeds, formsubmit.co, and
   Zoho/Catalyst calls (`connect-src` includes formsubmit.co so the contact

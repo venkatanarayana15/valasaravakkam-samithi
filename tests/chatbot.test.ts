@@ -17,7 +17,7 @@ describe("findAnswer", () => {
   it("timings text is built from live CMS service descriptions", () => {
     // Regression: schedule used to be hardcoded; now it derives from services.
     const a = findAnswer("timings", faqs);
-    expect(a.text).toContain("Temple cleaning Seva is held every 3rd Sunday");
+    expect(a.text).toContain("Temple cleaning seva is held every 3rd Sunday");
   });
 
   it("answers contact queries with phone/email", () => {

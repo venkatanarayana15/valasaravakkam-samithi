@@ -43,7 +43,9 @@ test.describe("chatbot assistant", () => {
     await page.goto("/");
     const dialog = await openChat(page);
     await askChat(dialog, "upcoming events");
-    await expect(dialog).toContainText(/Ratha Mahotsavam|upcoming events/i);
+    // Past events are auto-expired; with none scheduled the bot points to
+    // the weekly activities instead of repeating a stale festival.
+    await expect(dialog).toContainText(/No special events|weekly bhajans|upcoming events/i);
   });
 
   test("free-text questions get contact details from site data", async ({ page }) => {

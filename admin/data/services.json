@@ -1,32 +1,70 @@
 [
   {
-    "icon": "fa-om",
-    "title": "Temple Cleaning",
-    "description": "Temple cleaning Seva is held every 3rd Sunday from 9:00 to 11:00 AM. Devotees join hands to lovingly clean and sanctify the Samithi premises. It's a humble offering of service, purity, and gratitude to Swami. All are welcome to participate in this act of devotion and unity."
-  },
-  {
     "icon": "fa-drum",
     "title": "Bhajans",
-    "description": "Bhajans are held every Saturday from 5:30 to 7:00 PM in the Samithi. Devotees gather to offer soulful singing at the Divine Lotus Feet. The atmosphere fills with peace, love, and spiritual energy. All are welcome to join this weekly satsang with Swami's grace."
+    "description": "Bhajans are held every Saturday from 5:30 to 7:00 PM at the Samithi (17, Chintamani Vinayagar Koil St, Alwartirunagar). Devotees gather to offer soulful singing at the Divine Lotus Feet. No singing experience is needed — sit, listen, and join the refrain. All are welcome.",
+    "schedule": {
+      "kind": "weekly",
+      "weekday": 6,
+      "time": "5:30 – 7:00 PM",
+      "venue": "Samithi, Alwartirunagar"
+    }
   },
   {
     "icon": "fa-users",
     "title": "Balvikas",
-    "description": "Balvikas classes are held every Sunday for 1 hour with love and care. Children engage in stories, bhajans, slokas, and value-based activities. These sessions build character, devotion, and discipline. It's a joyful journey that brings them closer to Swami each week."
-  },
-  {
-    "icon": "fa-utensils",
-    "title": "Narayana Seva",
-    "description": "Every 20th of the month, we offer Narayana Seva with love and devotion. Freshly cooked food is distributed to the needy and hungry in nearby areas. It's not just feeding the body—it's feeding the soul through selfless service. This act of love reflects Swami's message: 'Love All, Serve All.'"
-  },
-  {
-    "icon": "fa-bag-shopping",
-    "title": "Sai Protein",
-    "description": "Every last Thursday of the month, Sai Protein is packed with love by devotees. These nutritious packets are offered to pregnant women and TB patients. They are distributed at Chinna Porur Government Hospital as part of our monthly seva. Each packet carries Swami's blessings, care, and compassion."
+    "description": "Balvikas classes are held every Sunday for one hour. Children learn through stories, bhajans, slokas and value-based activities that build character, devotion and discipline. Classes run at seven centres across Valasaravakkam, Alwarthirunagar, West KK Nagar and Virugambakkam. Call +91 9087951742 or send an enquiry to enrol your child and confirm your nearest centre's start time.",
+    "schedule": {
+      "kind": "weekly",
+      "weekday": 0,
+      "time": "1 hour · [CONFIRM start time]",
+      "venue": "7 centres (see Balvikas page)"
+    }
   },
   {
     "icon": "fa-book-open",
     "title": "Study Circle",
-    "description": "Study Circle is held every 3rd Saturday from 5:30 to 7:00 PM in the Samithi. Devotees gather to discuss Swami's teachings and explore their deeper meaning. It's a space for reflection, learning, and spiritual growth through shared wisdom. Together, we walk the path of truth, guided by Sai's divine message."
+    "description": "Study Circle is held on the 3rd Saturday from 5:30 to 7:00 PM at the Samithi. Devotees discuss Swami's teachings and explore their deeper meaning through reflection, learning and shared wisdom. Because it shares the regular bhajan slot, please contact us to confirm that evening's venue.",
+    "schedule": {
+      "kind": "nth-weekday",
+      "nth": 3,
+      "weekday": 6,
+      "time": "5:30 – 7:00 PM",
+      "venue": "Samithi [CONFIRM venue]"
+    }
+  },
+  {
+    "icon": "fa-om",
+    "title": "Temple Cleaning",
+    "description": "Temple cleaning seva is held every 3rd Sunday from 9:00 to 11:00 AM. Devotees join hands to lovingly clean and sanctify temple premises in our neighbourhood (Ramar Temple and Shiva Temple have both been served). It is a humble offering of service, purity, and gratitude to Swami. All are welcome.",
+    "schedule": {
+      "kind": "nth-weekday",
+      "nth": 3,
+      "weekday": 0,
+      "time": "9:00 – 11:00 AM",
+      "venue": "Temple premises [CONFIRM temple]"
+    }
+  },
+  {
+    "icon": "fa-utensils",
+    "title": "Narayana Seva",
+    "description": "Narayana Seva is offered on the 20th of every month. Volunteers gather at the Samithi to cook and pack food, which is distributed to the needy and hungry in nearby areas. It is not just feeding the body — it is feeding the soul through selfless service. Call us to volunteer or contribute.",
+    "schedule": {
+      "kind": "monthly-day",
+      "day": 20,
+      "time": "[CONFIRM time]",
+      "venue": "Samithi, Alwartirunagar"
+    }
+  },
+  {
+    "icon": "fa-bag-shopping",
+    "title": "Sai Protein",
+    "description": "Sai Protein is packed on the last Thursday of every month. Nutritious packets are prepared with love and distributed to pregnant women and TB patients at Chinna Porur Government Hospital. Each packet carries Swami's blessings, care and compassion. Call us to join the packing or distribution.",
+    "schedule": {
+      "kind": "last-weekday",
+      "weekday": 4,
+      "time": "[CONFIRM time]",
+      "venue": "Samithi (packing) · Chinna Porur Govt Hospital (distribution)"
+    }
   }
 ]

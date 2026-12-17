@@ -7,7 +7,10 @@ test.describe("home page (desktop + mobile)", () => {
     await expect(page).toHaveTitle(/Valasaravakkam Samithi/i);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/Sri Sathya Sai Seva Organisation/i);
     await expect(page.locator("#hero")).toBeVisible();
-    await expect(page.locator("#upcoming-events")).toBeVisible();
+    await expect(page.locator("#this-week")).toBeVisible();
+    // No future events in the static fallback, so the Events section is hidden
+    // entirely (never an empty shell or a past event).
+    await expect(page.locator("#upcoming-events")).toHaveCount(0);
     await expect(page.locator("#services")).toBeVisible();
     await expect(page.locator("#about")).toBeVisible();
     await expect(page.locator("#contact")).toBeVisible();
@@ -18,9 +21,9 @@ test.describe("home page (desktop + mobile)", () => {
 
   test("hero CTAs navigate to their sections", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "See Upcoming Events" }).click();
-    await expect(page).toHaveURL(new RegExp(`127\\.0\\.0\\.1:${PORT}/#upcoming-events`));
-    await expect(page.locator("#upcoming-events")).toBeInViewport();
+    await page.getByRole("link", { name: /See This Week's Activities/i }).click();
+    await expect(page).toHaveURL(new RegExp(`127\\.0\\.0\\.1:${PORT}/#this-week`));
+    await expect(page.locator("#this-week")).toBeInViewport();
   });
 
   test("all section anchors resolve to real elements", async ({ page }) => {

@@ -72,6 +72,9 @@ export default defineConfig({
         // The admin backend is NOT part of the e2e target: the site must render
         // fully from its static fallback when the CMS is unreachable.
         ADMIN_TARGET: "http://127.0.0.1:1",
+        // Test-only guru number for the Balvikas tap-to-reveal flow. Real
+        // numbers are never committed; production sets this server-side.
+        BALVIKAS_PHONES_JSON: JSON.stringify({ vasantha: "9876543210" }),
       },
     },
     // Second server: the REAL admin CMS with a throwaway data dir.

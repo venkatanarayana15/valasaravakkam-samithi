@@ -1,4 +1,60 @@
 {
   "siteConfig": {},
-  "socialLinks": []
+  "socialLinks": [
+    {
+      "label": "Facebook",
+      "icon": "bi-facebook",
+      "href": "https://www.facebook.com/SSSSOCMW/",
+      "color": "text-[#1a6ab0]"
+    },
+    {
+      "label": "Instagram",
+      "icon": "bi-instagram",
+      "href": "https://www.instagram.com/sssso_tn/",
+      "color": "text-[#f262d8]"
+    },
+    {
+      "label": "YouTube",
+      "icon": "fab-youtube",
+      "href": "https://www.youtube.com/@valasaravakkamsamithi9258",
+      "color": "text-[#ef0000]"
+    }
+  ],
+  "navLinks": [
+    {
+      "label": "Home",
+      "href": "/#hero",
+      "icon": "bi-house"
+    },
+    {
+      "label": "Events",
+      "href": "/#upcoming-events",
+      "icon": "bi-file-earmark-text"
+    },
+    {
+      "label": "Activities",
+      "href": "/#services",
+      "icon": "bi-hdd-stack"
+    },
+    {
+      "label": "Balvikas",
+      "href": "/balvikas",
+      "icon": "bi-mortarboard"
+    },
+    {
+      "label": "About",
+      "href": "/#about",
+      "icon": "bi-person"
+    },
+    {
+      "label": "Gallery",
+      "href": "/gallery",
+      "icon": "bi-images"
+    },
+    {
+      "label": "Contact",
+      "href": "/#contact",
+      "icon": "bi-envelope"
+    }
+  ]
 }

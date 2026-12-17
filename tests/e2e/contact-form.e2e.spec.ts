@@ -34,7 +34,7 @@ test.describe("contact form", () => {
     await page.goto("/");
     await fillForm(page);
     await page.getByRole("button", { name: "Send Message" }).click();
-    await expect(page.getByText(/we appreciate your message/i)).toBeVisible();
+    await expect(page.getByText(/message has been sent/i)).toBeVisible({ timeout: 10_000 });
     await expect(page.locator("#name-field")).toHaveValue("", { timeout: 10_000 });
   });
 
@@ -58,7 +58,7 @@ test.describe("contact form", () => {
     await page.goto("/");
     await fillForm(page);
     await page.getByRole("button", { name: "Send Message" }).click();
-    await expect(page.getByText(/we appreciate your message/i)).toBeVisible();
+    await expect(page.getByText(/message has been sent/i)).toBeVisible();
     await expect.poll(() => catalystHits, "Catalyst transport was tried first").toBeGreaterThanOrEqual(1);
     await expect.poll(() => fallbackHits, "FormSubmit fallback engaged").toBeGreaterThanOrEqual(1);
   });
@@ -86,6 +86,6 @@ test.describe("contact form", () => {
     const send = page.getByRole("button", { name: "Send Message" });
     await send.click();
     await expect(page.getByRole("button", { name: "Sending..." })).toBeDisabled();
-    await expect(page.getByText(/we appreciate your message/i)).toBeVisible();
+    await expect(page.getByText(/message has been sent/i)).toBeVisible();
   });
 });

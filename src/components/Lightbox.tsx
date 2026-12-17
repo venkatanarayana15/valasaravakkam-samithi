@@ -11,6 +11,8 @@ type LightboxProps = {
   index: number | null;
   onClose: () => void;
   onNavigate: (index: number) => void;
+  /** Optional privacy gate: return false to hide the download action. */
+  canDownload?: (image: GalleryImage) => boolean;
 };
 
 // Swipe thresholds
@@ -25,7 +27,7 @@ const MAX_ZOOM = 4;
 const ZOOM_STEP = 2.5; // double-tap zoom level
 const PINCH_SENSITIVITY = 1;
 
-export default function Lightbox({ images, index, onClose, onNavigate }: LightboxProps) {
+export default function Lightbox({ images, index, onClose, onNavigate, canDownload }: LightboxProps) {
   const [loaded, setLoaded] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [dragY, setDragY] = useState(0);
@@ -412,13 +414,13 @@ export default function Lightbox({ images, index, onClose, onNavigate }: Lightbo
       aria-modal="true"
       aria-label={image.title}
       tabIndex={-1}
-      className="lightbox-enter fixed inset-0 z-[100] flex flex-col bg-black/95 outline-none dark:bg-black/98"
+      className="lightbox-enter fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-md outline-none"
     >
       {/* Header */}
       <div className="flex min-w-0 items-center justify-between gap-3 p-3 sm:p-4">
-        <h3 className="min-w-0 flex-1 truncate text-lg font-semibold text-white">{image.title}</h3>
+        <h3 className="min-w-0 flex-1 truncate font-display text-lg font-bold text-white sm:text-xl">{image.title}</h3>
         <div className="flex shrink-0 items-center gap-2">
-          <span className="whitespace-nowrap text-sm text-white/50">
+          <span className="whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-white/85">
             {index + 1} / {images.length}
           </span>
           {isZoomed && (
@@ -434,11 +436,13 @@ export default function Lightbox({ images, index, onClose, onNavigate }: Lightbo
               Reset
             </button>
           )}
-          <DownloadButton
-            href={image.src}
-            label="Download image"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
-          />
+          {(canDownload ? canDownload(image) : true) && (
+            <DownloadButton
+              href={image.src}
+              label="Download image"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+            />
+          )}
           <button
             type="button"
             aria-label="Close"
@@ -468,7 +472,7 @@ export default function Lightbox({ images, index, onClose, onNavigate }: Lightbo
             type="button"
             aria-label="Previous image"
             onClick={() => navigate((index - 1 + images.length) % images.length)}
-            className="absolute left-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-6"
+            className="absolute left-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-xl backdrop-blur transition hover:bg-primary sm:h-12 sm:w-12 sm:left-6"
           >
             <BsChevronLeft className="text-2xl" />
           </button>
@@ -506,7 +510,7 @@ export default function Lightbox({ images, index, onClose, onNavigate }: Lightbo
             type="button"
             aria-label="Next image"
             onClick={() => navigate((index + 1) % images.length)}
-            className="absolute right-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-6"
+            className="absolute right-2 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-xl backdrop-blur transition hover:bg-primary sm:h-12 sm:w-12 sm:right-6"
           >
             <BsChevronRight className="text-2xl" />
           </button>
@@ -538,7 +542,12 @@ export default function Lightbox({ images, index, onClose, onNavigate }: Lightbo
       </div>
 
       {/* Footer */}
-      <p className="p-4 text-center text-sm text-white/80">{image.description}</p>
+      <div className="mx-auto max-w-2xl px-4 pb-5 pt-1 text-center">
+        <p className="text-sm leading-relaxed text-white/75">{image.description}</p>
+        <p className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35 sm:block">
+          ← → to browse · Esc to close
+        </p>
+      </div>
     </div>
   );
 }

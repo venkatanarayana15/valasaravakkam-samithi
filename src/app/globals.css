@@ -10,28 +10,28 @@
   /* Plain @theme (not inline): --color-* stay live CSS variables so the
      theme presets below can override them per [data-theme-preset].
      Fonts still resolve (Poppins/Raleway vars). */
-  /* ---- Spiritual + Ethical palette (2026, lightened) ----
-    Primary: deep violet #7C3AED with white on-primary (≥4.5:1)
-    Secondary: soft lavender #A78BFA, warm gold accent #A16207
-    Backgrounds: airy lilac #FAF5FF / warm cream #FDF8F3
-    All text/background pairs ≥4.5:1 in both light and dark.
+  /* ---- Sacred warm palette (Dec 2026 template) ----
+    Primary: deep maroon #6B1F2A (white text ≥ 4.5:1)
+    Accents: saffron #E67E22, temple gold #C9A227, peacock teal #0F766E
+    Backgrounds: warm ivory #FFF9F0 / cream #FFF6E9
+    Text: warm brown-black #2B2118, muted #6B5D4F
   */
-  --color-primary: #7C3AED;
-  --color-primary-dark: #6D28D9;
-  --color-primary-darker: #5B21B6;
-  --color-royal: #A78BFA;
-  --color-accent: #A16207;
-  --color-accent-warm: #D97706;
-  --color-surface: #FAF5FF;
-  --color-surface-deep: #EDE9FE;
+  --color-primary: #6B1F2A;
+  --color-primary-dark: #551821;
+  --color-primary-darker: #3f1219;
+  --color-royal: #0F766E;
+  --color-accent: #8a6d12;
+  --color-accent-warm: #E67E22;
+  --color-surface: #FFF6E9;
+  --color-surface-deep: #FBEDD8;
   --color-sidebar: #0B1120;
   --color-sidebar-deep: #020617;
-  --color-muted: #4B5563;
-  --color-muted-soft: #6B7280;
-  --color-border: rgba(124, 58, 237, 0.15);
-  --color-border-strong: rgba(124, 58, 237, 0.25);
-  --font-sans: var(--font-poppins);
-  --font-display: var(--font-raleway);
+  --color-muted: #6B5D4F;
+  --color-muted-soft: #8a7b68;
+  --color-border: rgba(107, 31, 42, 0.14);
+  --color-border-strong: rgba(107, 31, 42, 0.24);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
   --radius-card: 1.25rem;
   --radius-pill: 9999px;
 }
@@ -44,6 +44,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
+  font-size: 17px;
 }
 
 /* Mobile touch improvements */
@@ -68,12 +69,15 @@ a[class*="btn"], button, [role="button"] {
 }
 
 body {
-  background-color: #ffffff;
-  color: #1f2937;
-  font-family: var(--font-poppins), system-ui, sans-serif;
+  background-color: #FFF9F0;
+  color: #2B2118;
+  font-family: var(--font-inter), system-ui, sans-serif;
   overflow-x: hidden;
   transition: background-color 0.3s ease, color 0.3s ease;
-  line-height: 1.6;
+  line-height: 1.65;
+}
+p {
+  text-wrap: pretty;
 }
 
 body::before {
@@ -90,8 +94,15 @@ body::before {
 }
 
 .dark {
-  background-color: #0b1120;
-  color: #e6edf6;
+  background-color: #17120e;
+  color: #f0e8dc;
+}
+
+/* body has an explicit light background, so `.dark` on <html> alone left the
+   page body light grey under a dark header/footer. */
+.dark body {
+  background-color: #17120e;
+  color: #f0e8dc;
 }
 
 .dark body::before {
@@ -167,11 +178,11 @@ body::before {
 
 /* Anchor offset for fixed headers (mobile bar + desktop top navbar) */
 section[id] {
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 5.5rem;
 }
 @media (min-width: 1024px) {
   section[id] {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: 6.5rem;
   }
 }
 
@@ -204,7 +215,7 @@ section[id] {
    .text-gradient-hero, which always uses the pale Sai-blue ramp.
 --------------------------------------------------------------------------- */
 .text-gradient {
-  background-image: linear-gradient(90deg, #6D28D9, #7C3AED 45%, #5B21B6 70%, #6D28D9);
+  background-image: linear-gradient(90deg, #551821, #6B1F2A 45%, #3f1219 70%, #551821);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -212,17 +223,17 @@ section[id] {
   animation: gradient-pan 9s ease-in-out infinite;
 }
 .dark .text-gradient {
-  background-image: linear-gradient(90deg, #C4B5FD, #A78BFA 40%, #C4B5FD 70%, #A78BFA);
+  background-image: linear-gradient(90deg, #f0d98a, #C9A227 40%, #f0d98a 70%, #C9A227);
   animation: gradient-pan-dark 9s ease-in-out infinite;
 }
 .text-gradient-static {
-  background-image: linear-gradient(90deg, #1d5fd2, #1e64d8);
+  background-image: linear-gradient(90deg, var(--color-primary-dark), var(--color-primary));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .dark .text-gradient-static {
-  background-image: linear-gradient(90deg, #7dd3fc, #38bdf8);
+  background-image: linear-gradient(90deg, #f0d98a, #C9A227);
 }
 /* Permanently dark surfaces (hero photo): pale ramp in BOTH modes. */
 .text-gradient-hero {
@@ -335,13 +346,13 @@ section[id] {
   background-color: var(--color-surface);
 }
 .dark .bg-surface {
-  background-color: #15202e;
+  background-color: #211a14;
 }
 .bg-surface-deep {
   background-color: var(--color-surface-deep);
 }
 .dark .bg-surface-deep {
-  background-color: #1a2436;
+  background-color: #2a211a;
 }
 
 /* Card lift on hover (lightweight, used by home cards) */
@@ -485,11 +496,11 @@ section[id] {
   0%,
   100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4);
+    box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.4);
   }
   50% {
     transform: scale(1.35);
-    box-shadow: 0 0 0 8px rgba(56, 189, 248, 0);
+    box-shadow: 0 0 0 8px rgba(201, 162, 39, 0);
   }
 }
 
@@ -527,7 +538,7 @@ section[id] {
   bottom: 12px;
   width: 2px;
   transform: translateX(-1px);
-  background: linear-gradient(180deg, rgba(217, 119, 6, 0.55), rgba(217, 119, 6, 0.12));
+  background: linear-gradient(180deg, rgba(201, 162, 39, 0.55), rgba(201, 162, 39, 0.12));
 }
 @media (min-width: 640px) {
   .chronology::before {
@@ -535,7 +546,7 @@ section[id] {
   }
 }
 .chronology-marker {
-  background: linear-gradient(135deg, #d97706, #b45309);
+  background: linear-gradient(135deg, #C9A227, #8a6d12);
   z-index: 1;
 }
 
@@ -549,7 +560,7 @@ section[id] {
 .convenor-frame {
   padding: 4px;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #d97706, #fcd34d 50%, #d97706);
+  background: linear-gradient(135deg, #C9A227, #f0d98a 50%, #C9A227);
 }
 .convenor-frame.animate-glow {
   animation: convenor-glow 3s ease-in-out infinite;
@@ -557,10 +568,10 @@ section[id] {
 @keyframes convenor-glow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.35);
+    box-shadow: 0 0 0 0 rgba(201, 162, 39, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 10px rgba(217, 119, 6, 0);
+    box-shadow: 0 0 0 10px rgba(201, 162, 39, 0);
   }
 }
 .arch-card {
@@ -584,7 +595,7 @@ section[id] {
   clip-path: path(
     'M 0 40 A 64 40 0 0 1 128 40 L 128 160 L 0 160 Z'
   );
-  background: linear-gradient(180deg, rgba(53, 137, 239, 0.14), rgba(53, 137, 239, 0.05));
+  background: linear-gradient(180deg, rgba(107, 31, 42, 0.1), rgba(201, 162, 39, 0.07));
   overflow: hidden;
 }
 .arch-img {
@@ -704,3 +715,138 @@ section[id] {
     opacity: 1;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Site-wide redesign (Dec 2026) — warm ivory surfaces, serif display type,
+   generous section rhythm. Colours go through the theme tokens so tenant
+   presets (gold/emerald/maroon/teal) keep recolouring the whole site.
+--------------------------------------------------------------------------- */
+body::before {
+  opacity: 0.05;
+}
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+.font-display {
+  letter-spacing: -0.01em;
+}
+#stats, #upcoming-events, #services, #memories, #coordinators, #contact {
+  padding-block: clamp(4.25rem, 8vw, 6.75rem);
+}
+.gallery-folder-icon svg {
+  font-size: 15px !important;
+}
+.festival-banner-bg {
+  background:
+    radial-gradient(120% 150% at 88% -20%, rgba(251, 191, 36, 0.5) 0%, transparent 55%),
+    radial-gradient(90% 130% at -10% 115%, rgba(124, 58, 237, 0.16) 0%, transparent 55%),
+    linear-gradient(115deg, #fff8ea 0%, #fdeed0 52%, #fbdc9e 100%);
+}
+.dark .festival-banner-bg {
+  background:
+    radial-gradient(120% 150% at 88% -20%, rgba(251, 191, 36, 0.16) 0%, transparent 55%),
+    radial-gradient(90% 130% at -10% 115%, rgba(167, 139, 250, 0.14) 0%, transparent 55%),
+    linear-gradient(115deg, #241a30 0%, #33203d 55%, #4a2b3d 100%);
+}
+.arch-card {
+  border: 1px solid rgba(122, 74, 5, 0.12);
+  box-shadow: 0 2px 10px -4px rgba(69, 39, 5, 0.12);
+}
+.dark .arch-card {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------------------------------------------------------------------------
+   UI refinement pass 2 (Dec 2026) — shared editorial primitives.
+   Warm paper, ink text, gold hairlines, quiet shadows. Everything here is
+   theme-neutral so the tenant presets keep recolouring primary elements.
+--------------------------------------------------------------------------- */
+
+/* Small uppercase kicker above section headings. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #8a6d12;
+}
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.55;
+}
+.dark .eyebrow {
+  color: #fbbf24;
+}
+
+/* Warm paper card used by the main content panels. */
+.paper-card {
+  background: #ffffff;
+  border: 1px solid rgba(107, 31, 42, 0.13);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 2px rgba(69, 39, 5, 0.05),
+    0 24px 50px -32px rgba(69, 39, 5, 0.38);
+}
+.dark .paper-card {
+  background: #211a14;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 24px 50px -32px rgba(0, 0, 0, 0.75);
+}
+
+/* Form controls (contact + enquiry forms). */
+.field {
+  width: 100%;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(120, 72, 20, 0.18);
+  background: #fffdf9;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.875rem;
+  color: #241d15;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.field::placeholder {
+  color: #9a917f;
+}
+.field:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
+}
+.dark .field {
+  background: rgba(9, 15, 26, 0.6);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e6edf6;
+}
+.dark .field::placeholder {
+  color: #7c8698;
+}
+.dark .field:focus {
+  border-color: #7dd3fc;
+  box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.18);
+}
+
+/* Fades the hero photo into the ivory page below it. */
+.hero-fade {
+  background: linear-gradient(to bottom, transparent 0%, rgba(255, 249, 240, 0.55) 62%, #FFF9F0 100%);
+}
+.dark .hero-fade {
+  background: linear-gradient(to bottom, transparent 0%, rgba(23, 18, 14, 0.6) 62%, #17120e 100%);
+}
+
+/* Hairline used between editorial blocks. */
+.gold-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(180, 83, 9, 0.45), transparent);
+}
+.dark .gold-line {
+  background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.3), transparent);
+}
+

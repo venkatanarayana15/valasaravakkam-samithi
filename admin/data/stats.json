@@ -3,24 +3,24 @@
     "icon": "bi-emoji-smile",
     "value": 132,
     "label": "Total Members",
-    "suffix": "In our samithi"
+    "suffix": "in our Samithi"
   },
   {
     "icon": "bi-journal-richtext",
     "value": 56,
     "label": "Balvikas Children",
-    "suffix": "In our samithi"
+    "suffix": "attending weekly classes"
   },
   {
     "icon": "bi-house",
-    "value": 6,
-    "label": "Balvikas Centers",
-    "suffix": "in valasaravakkam"
+    "value": 7,
+    "label": "Balvikas Centres",
+    "suffix": "across Valasaravakkam"
   },
   {
     "icon": "bi-people",
     "value": 20,
     "label": "Youth",
-    "suffix": "members in samithi"
+    "suffix": "active youth members"
   }
 ]

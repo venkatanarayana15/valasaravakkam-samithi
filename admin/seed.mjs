@@ -20,7 +20,7 @@ const seed = {
       whatsapp: "https://chat.whatsapp.com/FRGkXU2sH6X2AlEqkrvtlP",
       youtube: "https://www.youtube.com/@valasaravakkamsamithi9258",
       mapsEmbed:
-        "https://www.google.com/maps/embed?pb=!3m2!1sen!2sin!4v1750933518873!5m2!1sen!2sin!6m8!1m7!1sP4jWgzof6Ux6vpfU3vEHDw!2m2!1d13.0471520360607!2d80.18547745868291!3f43.769612503958435!4f12.22431640817625!5f1.3357077677436555",
+        "https://www.google.com/maps/embed?pb=!1m2!2m1!1s17%2C%20Chintamani%20Vinayagar%20Koil%20St%2C%20Alwartirunagar%2C%20Chennai%2C%20Tamil%20Nadu%20600087",
     },
     socialLinks: [
       { label: "Twitter", icon: "bi-twitter-x", href: "#", color: "text-white" },
@@ -76,40 +76,46 @@ const seed = {
   ],
   services: [
     {
-      icon: "fa-om",
-      title: "Temple Cleaning",
-      description:
-        "Temple cleaning Seva is held every 3rd Sunday from 9:00 to 11:00 AM. Devotees join hands to lovingly clean and sanctify the Samithi premises. It's a humble offering of service, purity, and gratitude to Swami. All are welcome to participate in this act of devotion and unity.",
-    },
-    {
       icon: "fa-drum",
       title: "Bhajans",
       description:
         "Bhajans are held every Saturday from 5:30 to 7:00 PM in the Samithi. Devotees gather to offer soulful singing at the Divine Lotus Feet. The atmosphere fills with peace, love, and spiritual energy. All are welcome to join this weekly satsang with Swami's grace.",
+      schedule: { kind: "weekly", weekday: 6, time: "5:30 – 7:00 PM", venue: "Samithi, Alwartirunagar" },
     },
     {
       icon: "fa-users",
       title: "Balvikas",
       description:
         "Balvikas classes are held every Sunday for 1 hour with love and care. Children engage in stories, bhajans, slokas, and value-based activities. These sessions build character, devotion, and discipline. It's a joyful journey that brings them closer to Swami each week.",
-    },
-    {
-      icon: "fa-utensils",
-      title: "Narayana Seva",
-      description:
-        "Every 20th of the month, we offer Narayana Seva with love and devotion. Freshly cooked food is distributed to the needy and hungry in nearby areas. It's not just feeding the body—it's feeding the soul through selfless service. This act of love reflects Swami's message: 'Love All, Serve All.'",
-    },
-    {
-      icon: "fa-bag-shopping",
-      title: "Sai Protein",
-      description:
-        "Every last Thursday of the month, Sai Protein is packed with love by devotees. These nutritious packets are offered to pregnant women and TB patients. They are distributed at Chinna Porur Government Hospital as part of our monthly seva. Each packet carries Swami's blessings, care, and compassion.",
+      schedule: { kind: "weekly", weekday: 0, time: "1 hour · [CONFIRM start time]", venue: "7 centres (see Balvikas page)" },
     },
     {
       icon: "fa-book-open",
       title: "Study Circle",
       description:
         "Study Circle is held every 3rd Saturday from 5:30 to 7:00 PM in the Samithi. Devotees gather to discuss Swami's teachings and explore their deeper meaning. It's a space for reflection, learning, and spiritual growth through shared wisdom. Together, we walk the path of truth, guided by Sai's divine message.",
+      schedule: { kind: "nth-weekday", nth: 3, weekday: 6, time: "5:30 – 7:00 PM", venue: "Samithi [CONFIRM venue]" },
+    },
+    {
+      icon: "fa-om",
+      title: "Temple Cleaning",
+      description:
+        "Temple cleaning Seva is held every 3rd Sunday from 9:00 to 11:00 AM. Devotees join hands to lovingly clean and sanctify the Samithi premises. It's a humble offering of service, purity, and gratitude to Swami. All are welcome to participate in this act of devotion and unity.",
+      schedule: { kind: "nth-weekday", nth: 3, weekday: 0, time: "9:00 – 11:00 AM", venue: "Temple premises [CONFIRM temple]" },
+    },
+    {
+      icon: "fa-utensils",
+      title: "Narayana Seva",
+      description:
+        "Every 20th of the month, we offer Narayana Seva with love and devotion. Freshly cooked food is distributed to the needy and hungry in nearby areas. It's not just feeding the body—it's feeding the soul through selfless service. This act of love reflects Swami's message: 'Love All, Serve All.'",
+      schedule: { kind: "monthly-day", day: 20, time: "[CONFIRM time]", venue: "Samithi, Alwartirunagar" },
+    },
+    {
+      icon: "fa-bag-shopping",
+      title: "Sai Protein",
+      description:
+        "Every last Thursday of the month, Sai Protein is packed with love by devotees. These nutritious packets are offered to pregnant women and TB patients. They are distributed at Chinna Porur Government Hospital as part of our monthly seva. Each packet carries Swami's blessings, care, and compassion.",
+      schedule: { kind: "last-weekday", weekday: 4, time: "[CONFIRM time]", venue: "Samithi (packing) · Chinna Porur Govt Hospital (distribution)" },
     },
   ],
   coordinators: [
@@ -178,12 +184,11 @@ const seed = {
       description:
         "Spiritual education for children — stories, bhajans, slokas and value-based activities that build character.",
       images: [
-        { src: "/assets/img/gallery/balvikas/balvikas1.jpg", title: "Balvikas class", description: "New Balvikas center in Ramar temple" },
-        { src: "/assets/img/gallery/balvikas/balvikas2.jpg", title: "Saptaham", description: "Sai Saptaham by past Balvikas" },
-        { src: "/assets/img/gallery/balvikas/balvikas3.jpg", title: "Narayana seva", description: "Narayana seva by balvikas children" },
-        { src: "/assets/img/gallery/balvikas/summer%20camp.jpg", title: "Summer camp", description: "Summer camp in venkateshwara school" },
+        { src: "/assets/img/gallery/balvikas/balvikas1.jpg", title: "Balvikas class", description: "Balvikas class at the center in Ramar Temple" },
+        { src: "/assets/img/gallery/balvikas/balvikas2.jpg", title: "Saptaham", description: "Sai Saptaham by past Balvikas students" },
+        { src: "/assets/img/gallery/balvikas/balvikas3.jpg", title: "Narayana seva", description: "Narayana seva by Balvikas children" },
+        { src: "/assets/img/gallery/balvikas/summer-camp.jpg", title: "Summer camp", description: "Summer camp at Venkateswara school" },
         { src: "/assets/img/gallery/balvikas/navarathri.jpg", title: "Navarathri celebration", description: "Navarathri celebration by Balvikas children" },
-        { src: "/assets/img/gallery/balvikas/sai%20protein.jpg", title: "Sai Protein", description: "Sai Protein packed with love by Balvikas children" },
       ],
     },
     {
@@ -193,9 +198,8 @@ const seed = {
       description:
         "Devotees join hands every 3rd Sunday to lovingly clean and sanctify temple premises.",
       images: [
-        { src: "/assets/img/gallery/balvikas/balvikas4.jpg", title: "Temple cleaning", description: "Temple cleaning in Ramar Temple" },
-        { src: "/assets/img/gallery/balvikas/balvikas5.jpg", title: "Temple cleaning", description: "Temple cleaning in Shiva Temple" },
-        { src: "/assets/img/gallery/temple-cleaning/temple-cleaning1.jpg", title: "Temple cleaning", description: "Seva with love, purity and gratitude" },
+        { src: "/assets/img/gallery/balvikas/balvikas4.jpg", title: "Temple cleaning at Ramar Temple", description: "3rd Sunday seva at Ramar Temple" },
+        { src: "/assets/img/gallery/balvikas/balvikas5.jpg", title: "Temple cleaning at Shiva Temple", description: "3rd Sunday seva at Shiva Temple" },
       ],
     },
     {
@@ -205,8 +209,7 @@ const seed = {
       description:
         "Weekly devotional singing and satsangs filled with peace, love and spiritual energy.",
       images: [
-        { src: "/assets/img/gallery/balvikas/bhajans.jpg", title: "Special Bhajans", description: "Special bhajans by sai members" },
-        { src: "/assets/img/gallery/bhajans/bhajans1.jpg", title: "Bhajans", description: "Soulful singing at the Divine Lotus Feet" },
+        { src: "/assets/img/gallery/balvikas/bhajans.jpg", title: "Special bhajans", description: "Special bhajans by Sai members" },
       ],
     },
     {
@@ -214,34 +217,74 @@ const seed = {
       label: "Other Services",
       icon: "fa-hand-holding-heart",
       description:
-        "Community outreach and celebration moments — Nagarsankirtan, festivals and seva in action.",
+        "Community outreach and celebration moments — Nagarsankirtan, festivals, Sai Protein packing and seva in action.",
       images: [
-        { src: "/assets/img/gallery/balvikas/christmas.jpg", title: "Christ celebrations", description: "Christ celebrations in samithi" },
-        { src: "/assets/img/gallery/balvikas/nagarsankirtan.jpg", title: "Nagarsankirtan", description: "Nagarsankirtan on Margazhi month" },
-        { src: "/assets/img/gallery/balvikas/buttermilk.jpg", title: "Buttermilk", description: "Buttermilk seva on may month" },
-        { src: "/assets/img/gallery/other/other1.jpg", title: "Other services", description: "Community outreach in action" },
+        { src: "/assets/img/gallery/balvikas/christmas.jpg", title: "Christmas celebration", description: "Christmas celebrations at the Samithi" },
+        { src: "/assets/img/gallery/balvikas/nagarsankirtan.jpg", title: "Nagarsankirtan", description: "Nagarsankirtan during Margazhi" },
+        { src: "/assets/img/gallery/balvikas/buttermilk.jpg", title: "Buttermilk seva", description: "Buttermilk seva distributed in May" },
+        { src: "/assets/img/gallery/other/sai-protein.jpg", title: "Sai Protein packing", description: "Nutritious packets packed with love for pregnant women and TB patients" },
       ],
     },
   ],
   homegallery: [
-    { src: "/assets/img/gallery/balvikas/balvikas1.jpg", title: "Balvikas", description: "Balvikas class for Group 1 children" },
-    { src: "/assets/img/gallery/balvikas/summer%20camp.jpg", title: "Summer Camp", description: "Summer camp in venkateswara school" },
+    { src: "/assets/img/gallery/balvikas/balvikas1.jpg", title: "Balvikas", description: "Balvikas class at the center in Ramar Temple" },
+    { src: "/assets/img/gallery/balvikas/summer-camp.jpg", title: "Summer Camp", description: "Summer camp at Venkateswara school" },
     { src: "/assets/img/gallery/balvikas/navarathri.jpg", title: "Navarathri celebration", description: "Navarathri celebration by Balvikas children" },
   ],
   about: [
     {
-      heading: "Core Activities Of Samithi",
+      heading: "Core Activities of the Samithi",
       items: [
-        { strong: "Bhajans and Study Circles:", text: " Weekly devotional singing and satsangs." },
-        { strong: "Service Projects:", text: " Annadanam (free food distribution), medical camps, blood donation, and Narayana Seva." },
-        { strong: "Balvikas:", text: " Spiritual education for children to cultivate character and values." },
-        { strong: "Youth Seva:", text: " Involvement of Sai Youth in service, leadership, and social transformation initiatives." },
-        { strong: "Festival Celebrations:", text: " Spiritual celebrations including Gurupoornima, Swami's Birthday, and Mahashivaratri." },
+        { strong: "Bhajans and Study Circles:", text: " weekly devotional singing and satsangs." },
+        { strong: "Service Projects:", text: " Annadanam (free food distribution), Narayana Seva, Sai Protein and temple cleaning." },
+        { strong: "Balvikas:", text: " spiritual education for children to cultivate character and values." },
+        { strong: "Youth Seva:", text: " involvement of Sai youth in service, leadership, and social transformation initiatives." },
+        { strong: "Festival Celebrations:", text: " spiritual celebrations including Gurupoornima, Swami's Birthday, and Mahashivaratri." },
       ],
     },
   ],
   members: [],
   balvikas: [],
+  content: [
+    { key: "home.hero.welcome", value: "Welcome to" },
+    { key: "home.hero.summary", value: "Weekly bhajans, seva activities and free Balvikas classes for children in Valasaravakkam, Chennai — all are welcome." },
+    { key: "home.hero.cta.primary", value: "See This Week's Activities" },
+    { key: "home.hero.cta.secondary", value: "Balvikas for Children (Free)" },
+    { key: "home.hero.trust.location", value: "Valasaravakkam, Chennai" },
+    { key: "home.hero.trust.free", value: "All activities free" },
+    { key: "home.hero.trust.welcome", value: "Everyone welcome" },
+    { key: "home.events.eyebrow", value: "Festival Chronicle" },
+    { key: "home.events.title", value: "Upcoming Events" },
+    { key: "home.events.description", value: "Forthcoming celebrations and seva programs. Every event shows its date, venue and contact so you can plan to attend." },
+    { key: "home.services.eyebrow", value: "Weekly Activities" },
+    { key: "home.services.title", value: "Regular Activities" },
+    { key: "home.services.description", value: "At Sri Sathya Sai Seva Organisation – Valasaravakkam Samithi, we serve with love through spiritual activities, Narayana Seva, and community outreach. Guided by Baba's message of 'Love All, Serve All,' our initiatives uplift hearts, homes, and humanity. Timings can change on festival days — call the Samithi to confirm." },
+    { key: "home.thisweek.eyebrow", value: "Next 7 Days" },
+    { key: "home.thisweek.title", value: "This Week at the Samithi" },
+    { key: "home.thisweek.description", value: "Bhajans, Balvikas, seva and special programmes in the next seven days. Timings marked [CONFIRM] are being verified with the Samithi." },
+    { key: "home.memories.eyebrow", value: "Photo Journal" },
+    { key: "home.memories.title", value: "Memories" },
+    { key: "home.memories.cta", value: "View Full Gallery" },
+    { key: "home.balvikas.eyebrow", value: "Education in Human Values" },
+    { key: "home.balvikas.title", value: "Free Balvikas Classes for Children Aged 5–14" },
+    { key: "home.balvikas.description", value: "A joyful weekly class where children learn values through stories, singing, prayer, silent sitting and games. Open to all backgrounds — no fees, no books to buy, no exams." },
+    { key: "home.balvikas.cta", value: "Find a Centre Near You" },
+    { key: "home.coordinators.eyebrow", value: "Seva Council" },
+    { key: "home.coordinators.title", value: "Coordinators" },
+    { key: "home.coordinators.description", value: "The seva council serving Valasaravakkam Samithi" },
+    { key: "home.contact.eyebrow", value: "Reach Us" },
+    { key: "home.contact.title", value: "Contact" },
+    { key: "home.contact.description", value: "Whether you have questions, wish to join our seva activities, or simply seek spiritual guidance, feel free to reach out. Let's serve with love and grow on the path shown by Bhagawan Sri Sathya Sai Baba. Contact the Valasaravakkam Samithi today – Love All, Serve All." },
+    { key: "home.about.title", value: "About" },
+    { key: "home.about.intro", value: "The Sri Sathya Sai Seva Organisation is a spiritual, service-oriented organisation inspired by the teachings of Bhagawan Sri Sathya Sai Baba, who emphasised the message: “Love All, Serve All. Help Ever, Hurt Never.” Valasaravakkam Samithi serves the community through seva (selfless service), spiritual activities, and educational programs that embody Swami's values of truth, righteousness, peace, love, and non-violence." },
+    { key: "home.about.mission", value: "To inspire individuals to live a righteous and purposeful life through selfless service and devotion, in alignment with Bhagawan's vision of “Transforming Self to Transform the World.”" },
+    { key: "home.about.join", value: "Everyone is welcome to be part of this loving and spiritual journey. Whether through seva, devotion, or learning, the Samithi offers opportunities for all to grow and serve together." },
+    { key: "home.about.values", value: "The Five Human Values" },
+    { key: "home.footer.note", value: "Open to all for bhajans, Balvikas and seva activities. Please confirm timings on festival days." },
+    { key: "gallery.index.eyebrow", value: "Photo Archive" },
+    { key: "gallery.index.title", value: "Gallery Folders" },
+    { key: "gallery.index.description", value: "Photos from Balvikas, temple cleaning, bhajans and other seva moments." }
+  ],
 };
 
 export default seed;

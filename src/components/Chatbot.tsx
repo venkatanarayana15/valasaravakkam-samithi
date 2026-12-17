@@ -17,7 +17,7 @@ type Message = {
 };
 
 const GREETING =
-  "Sai Ram! I am the Samithi assistant. Ask me about class timings, events, seva activities, or how to join.";
+  "Sai Ram! I am the Samithi assistant. Ask me about class timings, events, seva activities, or how to join. I am automated and may be incomplete, so please confirm important details with the Samithi.";
 
 export default function Chatbot() {
   const data = useSiteData();
@@ -71,7 +71,7 @@ export default function Chatbot() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Close chat assistant" : "Open chat assistant"}
-        className="fixed right-4 bottom-36 z-50 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-primary text-xl text-white shadow-xl transition-colors hover:bg-primary-dark dark:bg-blue-600 dark:hover:bg-blue-500 sm:right-6 sm:bottom-24"
+        className="fixed right-4 bottom-36 z-50 flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-primary text-xl text-white shadow-xl shadow-primary/40 ring-4 ring-[#C9A227]/25 transition hover:scale-105 hover:bg-primary-dark sm:right-6 sm:bottom-24"
       >
         {open ? <BsX /> : <BsChatDotsFill />}
       </button>
@@ -80,12 +80,12 @@ export default function Chatbot() {
         <div
           role="dialog"
           aria-label="Samithi assistant chat"
-          className="fixed right-4 bottom-[13.5rem] left-4 z-50 flex h-[min(60vh,540px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:right-6 sm:bottom-[10.5rem] sm:left-auto sm:w-[380px] lg:bottom-6 dark:border-slate-700 dark:bg-slate-900"
+          className="fixed right-4 bottom-[13.5rem] left-4 z-50 flex h-[min(60vh,540px)] flex-col overflow-hidden rounded-[1.25rem] border border-[#6B1F2A]/15 bg-[#FFF9F0] shadow-2xl shadow-amber-950/25 dark:border-[#3a2c20] dark:bg-[#211a14] sm:right-6 sm:bottom-[10.5rem] sm:left-auto sm:w-[380px] lg:bottom-6"
         >
-          <div className="flex items-center justify-between bg-primary px-4 py-3 text-white dark:bg-blue-700">
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#551821] via-[#6B1F2A] to-[#8a3a24] px-4 py-3.5 text-white">
             <div>
-              <p className="text-sm font-semibold">Samithi Assistant</p>
-              <p className="text-xs opacity-90">Love All, Serve All</p>
+              <p className="font-display text-base font-bold">Samithi Assistant</p>
+              <p className="text-xs opacity-90">Automated • Love All, Serve All</p>
             </div>
             <button
               type="button"
@@ -104,10 +104,10 @@ export default function Chatbot() {
                 className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm whitespace-pre-line ${
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
                     m.role === "user"
-                      ? "bg-primary text-white dark:bg-blue-600"
-                      : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100"
+                      ? "rounded-br-md bg-primary text-white shadow-md shadow-primary/25"
+                      : "rounded-bl-md bg-[#FFF1DC] text-[#2B2118] shadow-sm dark:bg-[#2a211a] dark:text-[#f0e8dc]"
                   }`}
                 >
                   <p>{m.text}</p>
@@ -130,13 +130,13 @@ export default function Chatbot() {
           </div>
 
           {chips.length > 0 && (
-            <div className="flex gap-2 overflow-x-auto border-t border-slate-100 px-3 py-2 dark:border-slate-800">
+            <div className="flex gap-2 overflow-x-auto border-t border-[#6B1F2A]/10 px-3 py-2 dark:border-[#3a2c20]">
               {chips.map((c) => (
                 <button
                   key={c}
                   type="button"
                   onClick={() => send(c)}
-                  className="shrink-0 cursor-pointer rounded-full border border-[#1e64d8] px-3 py-1 text-xs font-medium text-[#1a56bd] transition-colors hover:bg-[#38bdf8]/10 dark:border-blue-500/50 dark:text-blue-300 dark:hover:bg-blue-500/10"
+                  className="shrink-0 cursor-pointer rounded-full border border-primary/40 px-3.5 py-1.5 text-xs font-semibold text-primary-dark transition hover:bg-primary hover:text-white dark:border-[#e0c46a]/40 dark:text-[#e0c46a] dark:hover:bg-primary dark:hover:text-white"
                 >
                   {c}
                 </button>
@@ -149,7 +149,7 @@ export default function Chatbot() {
               e.preventDefault();
               send(input);
             }}
-            className="flex items-center gap-2 border-t border-slate-200 px-3 py-2 dark:border-slate-700"
+            className="flex items-center gap-2 border-t border-[#6B1F2A]/10 px-3 py-2 dark:border-[#3a2c20]"
           >
             <input
               ref={inputRef}
@@ -157,16 +157,19 @@ export default function Chatbot() {
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about timings, events…"
               aria-label="Type your question"
-              className="min-w-0 flex-1 rounded-full border border-slate-200 bg-transparent px-3 py-2 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#1e64d8] dark:border-slate-700 dark:text-slate-100"
+              className="min-w-0 flex-1 rounded-full border border-[#6B1F2A]/15 bg-white px-3.5 py-2 text-sm text-[#2B2118] outline-none placeholder:text-[#9a917f] focus:border-primary focus:ring-2 focus:ring-primary/25 dark:border-[#3a2c20] dark:bg-[#17120e] dark:text-[#f0e8dc]"
             />
             <button
               type="submit"
               aria-label="Send message"
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white transition-colors hover:bg-primary-dark dark:bg-blue-600 dark:hover:bg-blue-500"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md shadow-primary/30 transition hover:bg-primary-dark"
             >
               <BsSend className="text-sm" />
             </button>
           </form>
+          <p className="px-3 pb-1.5 text-center text-[10px] leading-snug text-slate-500 dark:text-slate-400">
+            Automated replies, generated from this site&apos;s content. Nothing you type is sent to us — this chat stays in your browser.
+          </p>
         </div>
       )}
     </>

@@ -30,19 +30,24 @@ describe("buildHomeJsonLd", () => {
     expect(events).toHaveLength(8);
   });
 
-  it("never emits a garbage startDate for free-text CMS dates", () => {
+  it("only emits startDate for real ISO dates, never free-text CMS labels", () => {
     // Regression: "Day 1" / "Save the Date" used to be fed to new Date().
     const graph = buildHomeJsonLd({
       upcomingEvents: [
         { title: "Day 1", date: "Day 1" },
         { title: "Save the date", date: "Save the Date" },
-        { title: "Valid", date: "July 4" },
+        {
+          title: "Valid",
+          startsAt: "2026-07-04T17:30:00+05:30",
+          endsAt: "2026-07-04T21:00:00+05:30",
+        },
       ],
     });
     const events = graph.filter((n) => n["@type"] === "Event");
     expect(events[0]).not.toHaveProperty("startDate");
     expect(events[1]).not.toHaveProperty("startDate");
-    expect(events[2]).toHaveProperty("startDate", expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/));
+    expect(events[2]).toHaveProperty("startDate", "2026-07-04T17:30:00+05:30");
+    expect(events[2]).toHaveProperty("endDate", "2026-07-04T21:00:00+05:30");
   });
 
   it("is XSS-safe: hostile CMS text cannot inject script through JSON-LD", () => {

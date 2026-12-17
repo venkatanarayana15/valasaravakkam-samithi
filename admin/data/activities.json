@@ -1,26 +1,6 @@
 [
   {
-    "name": "Service",
-    "value": 100
-  },
-  {
-    "name": "Bhajans",
-    "value": 90
-  },
-  {
-    "name": "Temple Cleaning",
-    "value": 75
-  },
-  {
-    "name": "Balvikas",
+    "name": "narayana seva",
     "value": 80
-  },
-  {
-    "name": "Sai Protein",
-    "value": 90
-  },
-  {
-    "name": "Other Programs",
-    "value": 85
   }
 ]

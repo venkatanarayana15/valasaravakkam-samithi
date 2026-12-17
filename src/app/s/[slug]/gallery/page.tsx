@@ -24,7 +24,7 @@ export default async function TenantGalleryPage({ params }: Props) {
   const { slug } = await params;
   const safe = slug.toLowerCase().trim().slice(0, 64) || "valasaravakkam";
   return (
-    <div className="min-h-screen px-4 py-12 dark:bg-[#0f172a] sm:py-16 md:py-20" style={{ backgroundColor: "rgba(147, 156, 156, 0.25)" }}>
+    <div className="min-h-screen px-4 py-12 dark:bg-[#17120e] sm:py-16 md:py-20" style={{ backgroundColor: "rgba(147, 156, 156, 0.25)" }}>
       <SiteDataProvider slug={safe}>
         <TenantGalleryIndex />
       </SiteDataProvider>

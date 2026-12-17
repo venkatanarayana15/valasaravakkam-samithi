@@ -65,4 +65,5 @@ module.exports = {
   about: [{ heading: "Core Activities", items: [] }],
   members: [],
   balvikas: [],
+  content: [],
 };

@@ -3,10 +3,11 @@ import { test, expect } from "@playwright/test";
 test.describe("gallery index", () => {
   test("lists all categories with links", async ({ page }) => {
     await page.goto("/gallery");
+    const main = page.locator("main#main-content");
     for (const label of [/Balvikas/i, /Temple Cleaning/i, /Bhajans/i, /Other/i]) {
-      await expect(page.getByRole("link", { name: label }).first()).toBeVisible();
+      await expect(main.getByRole("link", { name: label }).first()).toBeVisible();
     }
-    await page.getByRole("link", { name: /Balvikas/i }).first().click();
+    await main.getByRole("link", { name: /Balvikas/i }).first().click();
     await expect(page).toHaveURL(/\/gallery\/balvikas$/);
   });
 });
@@ -54,7 +55,14 @@ test.describe("category gallery + lightbox", () => {
     await expect(dialog).toBeVisible();
   });
 
-  test("download button is present with an accessible label", async ({ page }) => {
+  test("download button is hidden for Balvikas children's photos", async ({ page }) => {
+    await page.getByRole("button", { name: /view .+ in lightbox/i }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.getByLabel("Download image")).toHaveCount(0);
+  });
+
+  test("download button is available for non-child galleries", async ({ page }) => {
+    await page.goto("/gallery/bhajans");
     await page.getByRole("button", { name: /view .+ in lightbox/i }).first().click();
     await expect(page.getByLabel("Download image")).toBeVisible();
   });

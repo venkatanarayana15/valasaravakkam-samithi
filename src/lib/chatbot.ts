@@ -1,4 +1,5 @@
 import type { SiteData } from "./data-shape";
+import { BALVIKAS_CENTRES } from "./balvikas-centres";
 import { tenantBasePath } from "./tenants";
 
 export type ChatLink = { label: string; href: string };
@@ -60,6 +61,9 @@ export function buildFaqs(data: SiteData): FaqEntry[] {
   const bhajans = serviceText(data, "bhajan") ?? "Bhajans are held weekly in the Samithi.";
   const balvikas =
     serviceText(data, "balvikas") ?? "Balvikas classes are held every Sunday.";
+  // Keep the assistant in sync with the /balvikas page: same centre directory,
+  // same count, same areas. No guru phone numbers ever reach chat text.
+  const balvikasAreas = [...new Set(BALVIKAS_CENTRES.map((c) => c.filterArea))].join(", ");
   const cleaning =
     serviceText(data, "cleaning") ?? "Temple cleaning seva is held monthly.";
   const narayanaSeva =
@@ -105,13 +109,17 @@ export function buildFaqs(data: SiteData): FaqEntry[] {
       phrases: ["bal vikas"],
       text: [
         balvikas,
+        `Free values education for children aged 5–14 at ${BALVIKAS_CENTRES.length} Balvikas centres across ${balvikasAreas}.`,
         balvikasStat
           ? `We currently nurture ${balvikasStat.value} Balvikas children across our centers.`
           : "",
       ]
         .filter(Boolean)
         .join("\n\n"),
-      links: [{ label: "Balvikas gallery", href: gal("/gallery/balvikas") }],
+      links: [
+        { label: "Balvikas centres & joining", href: gal("/balvikas") },
+        { label: "Balvikas gallery", href: gal("/gallery/balvikas") },
+      ],
       followUps: ["Class timings", "How to join", "Upcoming events"],
     },
     {
@@ -153,11 +161,11 @@ export function buildFaqs(data: SiteData): FaqEntry[] {
             "",
             ...data.upcomingEvents.map(
               (e) =>
-                `${e.title}${e.location ? ` at ${e.location}` : ""}${e.description ? ` — ${e.description}` : ""}`,
+                `${e.title}${e.date ? ` (${e.date})` : e.startsAt ? ` (from ${e.startsAt.slice(0, 10)})` : ""}${e.location ? ` at ${e.location}` : ""}${e.description ? ` — ${e.description}` : ""}`,
             ),
           ].join("\n")
-        : "Event details are updated regularly. Please contact us for the latest schedule.",
-      links: [{ label: "See upcoming events", href: "#upcoming-events" }],
+        : "No special events are scheduled right now. Our weekly bhajans, Balvikas and seva activities continue as usual — ask me for class timings, or check the Services section.",
+      links: [{ label: "See weekly activities", href: "#services" }],
       followUps: ["Where are you located?", "Contact us", "How to join"],
     },
     {
@@ -172,7 +180,7 @@ export function buildFaqs(data: SiteData): FaqEntry[] {
         `Address: ${siteConfig.address}`,
       ].join("\n"),
       links: [
-        { label: "WhatsApp group", href: siteConfig.whatsapp },
+        { label: "Ask to join WhatsApp", href: siteConfig.whatsapp },
         { label: "Contact section", href: "#contact" },
       ],
       followUps: ["Where are you located?", "How to join", "Class timings"],
@@ -223,7 +231,7 @@ export function buildFaqs(data: SiteData): FaqEntry[] {
       text: [
         `${siteConfig.name} is part of the ${siteConfig.orgName}, ${siteConfig.zone}.`,
         `Our guiding message: "${siteConfig.tagline}"`,
-        "Our core wings are devotional (bhajans, study circles), service (Narayana Seva, Sai Protein, temple cleaning, medical support), and education (Balvikas for children, youth programs).",
+        "Our core wings are devotional (bhajans, study circles), service (Narayana Seva, Sai Protein, temple cleaning), and education (Balvikas for children, youth programs).",
       ].join(" "),
       links: [{ label: "Read more about us", href: "#about" }],
       followUps: ["Class timings", "How to join", "Who are the coordinators?"],

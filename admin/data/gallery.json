@@ -8,32 +8,27 @@
       {
         "src": "/assets/img/gallery/balvikas/balvikas1.jpg",
         "title": "Balvikas class",
-        "description": "New Balvikas center in Ramar temple"
+        "description": "Balvikas class at the center in Ramar Temple"
       },
       {
         "src": "/assets/img/gallery/balvikas/balvikas2.jpg",
         "title": "Saptaham",
-        "description": "Sai Saptaham by past Balvikas"
+        "description": "Sai Saptaham by past Balvikas students"
       },
       {
         "src": "/assets/img/gallery/balvikas/balvikas3.jpg",
         "title": "Narayana seva",
-        "description": "Narayana seva by balvikas children"
+        "description": "Narayana seva by Balvikas children"
       },
       {
-        "src": "/assets/img/gallery/balvikas/summer%20camp.jpg",
+        "src": "/assets/img/gallery/balvikas/summer-camp.jpg",
         "title": "Summer camp",
-        "description": "Summer camp in venkateshwara school"
+        "description": "Summer camp at Venkateswara school"
       },
       {
         "src": "/assets/img/gallery/balvikas/navarathri.jpg",
         "title": "Navarathri celebration",
         "description": "Navarathri celebration by Balvikas children"
-      },
-      {
-        "src": "/assets/img/gallery/balvikas/sai%20protein.jpg",
-        "title": "Sai Protein",
-        "description": "Sai Protein packed with love by Balvikas children"
       }
     ]
   },
@@ -45,18 +40,13 @@
     "images": [
       {
         "src": "/assets/img/gallery/balvikas/balvikas4.jpg",
-        "title": "Temple cleaning",
-        "description": "Temple cleaning in Ramar Temple"
+        "title": "Temple cleaning at Ramar Temple",
+        "description": "3rd Sunday seva at Ramar Temple"
       },
       {
         "src": "/assets/img/gallery/balvikas/balvikas5.jpg",
-        "title": "Temple cleaning",
-        "description": "Temple cleaning in Shiva Temple"
-      },
-      {
-        "src": "/assets/img/gallery/temple-cleaning/temple-cleaning1.jpg",
-        "title": "Temple cleaning",
-        "description": "Seva with love, purity and gratitude"
+        "title": "Temple cleaning at Shiva Temple",
+        "description": "3rd Sunday seva at Shiva Temple"
       }
     ]
   },
@@ -68,13 +58,8 @@
     "images": [
       {
         "src": "/assets/img/gallery/balvikas/bhajans.jpg",
-        "title": "Special Bhajans",
-        "description": "Special bhajans by sai members"
-      },
-      {
-        "src": "/assets/img/gallery/bhajans/bhajans1.jpg",
-        "title": "Bhajans",
-        "description": "Soulful singing at the Divine Lotus Feet"
+        "title": "Special bhajans",
+        "description": "Special bhajans by Sai members"
       }
     ]
   },
@@ -82,27 +67,27 @@
     "slug": "other",
     "label": "Other Services",
     "icon": "fa-hand-holding-heart",
-    "description": "Community outreach and celebration moments — Nagarsankirtan, festivals and seva in action.",
+    "description": "Community outreach and celebration moments — Nagarsankirtan, festivals, Sai Protein packing and seva in action.",
     "images": [
       {
         "src": "/assets/img/gallery/balvikas/christmas.jpg",
-        "title": "Christ celebrations",
-        "description": "Christ celebrations in samithi"
+        "title": "Christmas celebration",
+        "description": "Christmas celebrations at the Samithi"
       },
       {
         "src": "/assets/img/gallery/balvikas/nagarsankirtan.jpg",
         "title": "Nagarsankirtan",
-        "description": "Nagarsankirtan on Margazhi month"
+        "description": "Nagarsankirtan during Margazhi"
       },
       {
         "src": "/assets/img/gallery/balvikas/buttermilk.jpg",
-        "title": "Buttermilk",
-        "description": "Buttermilk seva on may month"
+        "title": "Buttermilk seva",
+        "description": "Buttermilk seva distributed in May"
       },
       {
-        "src": "/assets/img/gallery/other/other1.jpg",
-        "title": "Other services",
-        "description": "Community outreach in action"
+        "src": "/assets/img/gallery/other/sai-protein.jpg",
+        "title": "Sai Protein packing",
+        "description": "Nutritious packets packed with love for pregnant women and TB patients"
       }
     ]
   }

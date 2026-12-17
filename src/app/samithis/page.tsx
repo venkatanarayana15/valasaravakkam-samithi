@@ -46,7 +46,7 @@ export default async function SamithisDirectory() {
         id="samithi-search"
         type="search"
         placeholder="Search by samithi or district…"
-        className="mx-auto mb-8 block w-full max-w-xl rounded-full border border-slate-200 bg-white px-5 py-3 text-sm placeholder:text-slate-400 focus:border-[#1e64d8] focus:outline-none focus:ring-2 focus:ring-[#1e64d8]/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+        className="mx-auto mb-8 block w-full max-w-xl rounded-full border border-amber-900/15 bg-white px-5 py-3.5 text-sm shadow-lg shadow-amber-950/5 placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
   // Client-side filter without extra JS framework: the list is small,
       // so a tiny inline script that hides non-matching <li> is enough and
       // keeps the page fully indexable (all links rendered server-side).
@@ -66,17 +66,21 @@ export default async function SamithisDirectory() {
           <li key={s.slug}>
             <Link
               href={`/s/${s.slug}`}
-              className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-md transition-shadow duration-300 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900"
+              className="group flex h-full flex-col rounded-[1.75rem] border border-amber-900/10 bg-white p-6 shadow-lg shadow-amber-950/5 transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-2xl hover:shadow-primary/15 dark:border-slate-700 dark:bg-slate-900"
             >
-              <span className="font-display text-lg font-bold text-[#272829] transition-colors group-hover:text-primary-dark dark:text-slate-100 dark:group-hover:text-[#7dd3fc]">
+              <span className="font-display text-xl font-bold text-[#2B2118] transition-colors group-hover:text-primary-dark dark:text-slate-100 dark:group-hover:text-[#e0c46a]">
                 {s.name}
               </span>
               {s.district ? (
-                <span className="mt-1 text-sm text-[#475569] dark:text-slate-300">{s.district}</span>
+                <span className="mt-2 inline-flex w-fit items-center rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                  {s.district}
+                </span>
               ) : null}
-              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary-dark dark:text-[#7dd3fc]">
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary-dark dark:text-[#e0c46a]">
                 Visit website
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
+                  →
+                </span>
               </span>
             </Link>
           </li>

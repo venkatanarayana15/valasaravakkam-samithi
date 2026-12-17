@@ -60,18 +60,21 @@ function isOwner() {
 // (server-side security) — the CMS loads them individually with the token.
 const PRIVATE_COLLECTIONS = ["members", "balvikas"];
 
+// Every view the console can open. `hint` says what the section changes on the
+// public website (shown on the dashboard cards); `site` is where it appears.
 const COLLECTIONS = [
-  { name: "siteconfig", label: "Site Settings", icon: "⚙️", group: "General" },
-  { name: "events", label: "Upcoming Events", icon: "📅", group: "Content" },
-  { name: "services", label: "Services", icon: "🤝", group: "Content" },
-  { name: "coordinators", label: "Coordinators", icon: "👥", group: "Content" },
-  { name: "gallery", label: "Gallery", icon: "🖼️", group: "Content" },
-  { name: "homegallery", label: "Home Gallery", icon: "🏠", group: "Content" },
-  { name: "stats", label: "Stats", icon: "📊", group: "Data" },
-  { name: "activities", label: "Activities", icon: "📈", group: "Data" },
-  { name: "about", label: "About Sections", icon: "📄", group: "Content" },
-  { name: "members", label: "Members", icon: "🧑‍🤝‍🧑", group: "People" },
-  { name: "balvikas", label: "Balvikas Children", icon: "🧒", group: "People" },
+  { name: "events", label: "Upcoming Events", addLabel: "Add Event", icon: "📅", group: "Website content", hint: "Festival banners and dated programs on the homepage.", site: "Home → Upcoming Events" },
+  { name: "services", label: "Weekly Services", addLabel: "Add Service", icon: "🤝", group: "Website content", hint: "Regular activities with timings, venue and contact details.", site: "Home → Services" },
+  { name: "coordinators", label: "Coordinators", addLabel: "Add Coordinator", icon: "👥", group: "Website content", hint: "The seva council shown on the homepage.", site: "Home → Coordinators" },
+  { name: "gallery", label: "Gallery Folders", addLabel: "Add Gallery Folder", icon: "🖼️", group: "Website content", hint: "Photo folders, covers and captions.", site: "Gallery pages" },
+  { name: "homegallery", label: "Homepage Memories", addLabel: "Add Homepage Memory", icon: "🏠", group: "Website content", hint: "The photos in the homepage Memories strip.", site: "Home → Memories" },
+  { name: "about", label: "About Content", addLabel: "Add About Section", icon: "📄", group: "Website content", hint: "Core-activity text shown in the About section.", site: "Home → About" },
+  { name: "content", label: "Page Content", addLabel: "Add Text Override", icon: "✏️", group: "Website content", hint: "Headings, descriptions and button labels shown across the public site.", site: "Every page" },
+  { name: "stats", label: "Counters & Stats", addLabel: "Add Counter", icon: "📊", group: "Numbers", hint: "The four counters under the hero.", site: "Home → hero counters" },
+  { name: "activities", label: "Activity Levels", addLabel: "Add Activity Level", icon: "📈", group: "Numbers", hint: "Percentage bars. The section hides itself when empty.", site: "Home → Activities Level" },
+  { name: "members", label: "Members", addLabel: "Add Member", icon: "🧑‍🤝‍🧑", group: "People", hint: "Internal member records. Never shown on the public site.", site: "Private" },
+  { name: "balvikas", label: "Balvikas Children", addLabel: "Add Child Record", icon: "🧒", group: "People", hint: "Internal children records. Never shown on the public site.", site: "Private" },
+  { name: "siteconfig", label: "Site Settings", addLabel: "Edit Site Settings", icon: "⚙️", group: "Settings", hint: "Name, address, phone, email, map, social links and navigation.", site: "Header, footer and contact" },
 ];
 
 // Pseudo-views: rendered by dedicated screens, never saved as collections.
@@ -111,6 +114,7 @@ const el = (tag, attrs = {}, ...children) => {
 };
 
 function toast(msg, type = "ok") {
+  document.querySelectorAll(".toast").forEach((old) => old.remove());
   const t = el("div", { class: `toast ${type}` }, msg);
   document.body.append(t);
   setTimeout(() => t.remove(), 2800);
@@ -201,14 +205,19 @@ async function doLogin(login, password) {
 
 // Sign-in screen: convenor login first, API base configurable for Slate.
 function renderLogin(view) {
-  const card = el("div", { class: "card", style: { maxWidth: "420px", margin: "8vh auto 0" } });
+  const card = el("div", { class: "card login-card" });
   card.append(
-    el("div", { class: "card-head" },
-      el("div", null,
-        el("h3", null, "🔐 Samithi Admin"),
-        el("p", null, "Sign in with your convenor login. No public signup — logins are issued by the organisation."),
-        el("p", { style: { fontSize: "12px", color: "var(--muted)", marginTop: "4px" } },
-          "Open this page through its server (http://localhost:3001) — not by double-clicking the file.")))
+    el("div", { class: "login-hero" },
+      el("img", { class: "login-logo", src: "/_ui/img/sssso-emblem-192.png", alt: "Sri Sathya Sai Seva Organisations emblem", width: "64", height: "64" }),
+      el("p", { class: "login-eyebrow" }, "Valasaravakkam Samithi"),
+      el("h3", null, "Sign in to the studio"),
+      el("p", null, "Events, services, coordinators, galleries and site settings — edited with a live preview, published in one step."),
+      el("div", { class: "login-workflow", "aria-hidden": "true" },
+        el("span", null, "1 · Pick a section"),
+        el("span", null, "2 · Edit & preview"),
+        el("span", null, "3 · Save & publish")),
+      el("p", { class: "login-note" },
+        "No public signup — logins are issued by the organisation. Open this page through its server (http://localhost:3001), not by double-clicking the file."))
   );
   const errBox = el("div", { class: "field-error", style: { display: "none", marginBottom: "10px" } });
   const loginInput = el("input", { type: "text", name: "login", placeholder: "Login id", autocomplete: "username", style: { width: "100%" } });
@@ -352,9 +361,26 @@ async function loadAll() {
    Navigation
    ================================================================ */
 
+/** Sidebar chip: which samithi's live content is loaded, and from where. */
+function updateLiveSource() {
+  const label = $("#live-source-label");
+  const chip = $("#live-source");
+  if (!label || !chip) return;
+  const name = store.samithi?.name || store.siteconfig?.siteConfig?.name || "Samithi";
+  label.textContent =
+    authed && isOwner() && !activeSamithi
+      ? "No samithi selected"
+      : authed
+        ? `Live · ${name}`
+        : "Live content";
+  const origin = apiBase() || window.location.origin;
+  chip.title = `Content is loaded from the live store at ${origin}. Use ↻ to reload it.`;
+}
+
 function buildNav() {
   const nav = $("#nav");
   nav.innerHTML = "";
+  updateLiveSource();
 
   // Dashboard button
   const dashBtn = el(
@@ -363,8 +389,9 @@ function buildNav() {
       class: `nav-item ${activeCollection === null ? "active" : ""}`,
       onclick: () => selectCollection(null),
     },
+    el("span", { class: "nav-num", "aria-hidden": "true" }, "00"),
     el("span", { class: "nav-icon" }, "📊"),
-    "Dashboard"
+    el("span", { class: "nav-label" }, "Dashboard")
   );
   nav.append(dashBtn);
 
@@ -382,19 +409,23 @@ function buildNav() {
     groups[c.group].push(c);
   }
 
+  let navNum = 0;
   for (const [groupName, items] of Object.entries(groups)) {
     nav.append(el("div", { class: "nav-section-label" }, groupName));
     for (const c of items) {
+      navNum += 1;
       const count = Array.isArray(store[c.name]) ? store[c.name].length : null;
       nav.append(
         el(
           "button",
           {
             class: `nav-item ${activeCollection === c.name ? "active" : ""}`,
+            title: c.hint || c.label,
             onclick: () => selectCollection(c.name),
           },
+          el("span", { class: "nav-num", "aria-hidden": "true" }, String(navNum).padStart(2, "0")),
           el("span", { class: "nav-icon" }, c.icon),
-          c.label,
+          el("span", { class: "nav-label" }, c.label),
           count !== null ? el("span", { class: "count" }, String(count)) : null
         )
       );
@@ -421,7 +452,6 @@ function selectCollection(name) {
    Render
    ================================================================ */
 
-let currentTemplate = localStorage.getItem("admin-dashboard-template") || "overview";
 let currentViewMode = localStorage.getItem("admin-view-mode") || "list";
 
 function render() {
@@ -482,7 +512,7 @@ function updateQuickAdd() {
         "button",
         { class: "quick-add-item", onclick: () => { dd.classList.remove("open"); editItem(c.name, null); } },
         el("span", { class: "qai-icon" }, c.icon),
-        `Add ${c.label.replace(/s$/, "")}`
+        c.addLabel || `Add ${c.label}`
       )
     );
   }
@@ -492,338 +522,192 @@ function updateQuickAdd() {
    Dashboard Overview
    ================================================================ */
 
+function dashboardSection(title, subtitle) {
+  return el(
+    "div",
+    { class: "dashboard-section-head" },
+    el("h3", { class: "dashboard-section-title" }, title),
+    subtitle ? el("p", { class: "dashboard-section-sub" }, subtitle) : null
+  );
+}
+
+/** One card per manageable area: what it is, what it changes, how many items. */
+function manageCard(c) {
+  const items = Array.isArray(store[c.name]) ? store[c.name].length : null;
+  const isPrivate = c.site === "Private";
+  return el(
+    "button",
+    { class: "manage-card", type: "button", onclick: () => selectCollection(c.name) },
+    el("span", { class: "manage-icon", "aria-hidden": "true" }, c.icon),
+    el(
+      "span",
+      { class: "manage-body" },
+      el(
+        "span",
+        { class: "manage-title" },
+        c.label,
+        items !== null ? el("span", { class: "manage-count" }, String(items)) : null
+      ),
+      el("span", { class: "manage-hint" }, c.hint || ""),
+      c.site
+        ? el(
+            "span",
+            { class: `manage-site ${isPrivate ? "is-private" : ""}` },
+            isPrivate ? "🔒 Private — not published" : `On the site: ${c.site}`
+          )
+        : null,
+      el("span", { class: "manage-open" }, "Open section")
+    ),
+    el("span", { class: "manage-arrow", "aria-hidden": "true" }, "→")
+  );
+}
+
 function renderDashboard(view) {
-  // Stats grid
-  const statsData = [
-    {
-      icon: "📅",
-      label: "Events",
-      value: Array.isArray(store.events) ? store.events.length : 0,
-      color: "blue",
-    },
-    {
-      icon: "🤝",
-      label: "Services",
-      value: Array.isArray(store.services) ? store.services.length : 0,
-      color: "green",
-    },
-    {
-      icon: "👥",
-      label: "Coordinators",
-      value: Array.isArray(store.coordinators) ? store.coordinators.length : 0,
-      color: "purple",
-    },
-    {
-      icon: "🖼️",
-      label: "Gallery Items",
-      value: Array.isArray(store.gallery) ? store.gallery.reduce((sum, g) => sum + (g.images?.length || 0), 0) : 0,
-      color: "orange",
-    },
-    {
-      icon: "📊",
-      label: "Stats Entries",
-      value: Array.isArray(store.stats) ? store.stats.length : 0,
-      color: "cyan",
-    },
-    {
-      icon: "🧑‍🤝‍🧑",
-      label: "Members",
-      value: Array.isArray(store.members) ? store.members.length : 0,
-      color: "yellow",
-    },
-  ];
-
-  // Template picker (desktop only)
-  const picker = el("div", { class: "template-picker" });
-  const templates = [
-    { id: "overview", icon: "📊", label: "Overview" },
-    { id: "compact", icon: "📋", label: "Compact" },
-    { id: "analytics", icon: "📈", label: "Analytics" },
-  ];
-  for (const t of templates) {
-    picker.append(
-      el(
-        "button",
-        {
-          class: `template-btn ${currentTemplate === t.id ? "active" : ""}`,
-          title: t.label,
-          onclick: () => {
-            currentTemplate = t.id;
-            localStorage.setItem("admin-dashboard-template", t.id);
-            render();
-          },
-        },
-        t.icon
-      )
-    );
-  }
-
-  // Template header
-  const totalItems = statsData.reduce((sum, s) => sum + s.value, 0);
-  const templateHeader = el("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px", flexWrap: "wrap", gap: "12px" } });
-  templateHeader.append(
-    el("div", null,
-      el("h2", { style: { fontSize: "20px", fontWeight: "700", color: "var(--text)" } }, "Welcome back"),
-      el("p", { style: { fontSize: "13px", color: "var(--muted)", marginTop: "2px" } }, "Here's what's happening with your content")
-    ),
-    picker
+  const sc = store.siteconfig?.siteConfig || {};
+  const countOf = (n) => (Array.isArray(store[n]) ? store[n].length : 0);
+  const liveEvents = (store.events || []).filter(
+    (e) => e.startsAt && new Date(e.endsAt || e.startsAt).getTime() >= Date.now()
+  ).length;
+  const photos =
+    (store.gallery || []).reduce((a, g) => a + (g.images?.length || 0), 0) + countOf("homegallery");
+  const totalLive = ["events", "services", "coordinators", "gallery", "homegallery", "about"].reduce(
+    (a, n) => a + countOf(n),
+    0
   );
-  view.append(templateHeader);
 
-  // Featured stat card
-  const featuredCard = el("div", { class: "stat-card stat-card-featured", style: { marginBottom: "16px" } });
-  featuredCard.append(
-    el("div", { class: "stat-icon" }, "🏛️"),
-    el("div", { class: "stat-info" },
-      el("div", { class: "stat-value" }, String(totalItems)),
-      el("div", { class: "stat-label" }, "Total Content Items")
-    )
-  );
-  view.append(featuredCard);
-
-  const gridClass = `dashboard-grid ${currentTemplate === "compact" ? "dashboard-compact" : ""} ${currentTemplate === "analytics" ? "dashboard-analytics" : ""}`;
-  const grid = el("div", { class: gridClass });
-  for (const s of statsData) {
-    const card = el("div", { class: "stat-card" },
-      el("div", { class: `stat-icon ${s.color}` }, s.icon),
-      el("div", { class: "stat-info" },
-        el("div", { class: "stat-value" }, String(s.value)),
-        el("div", { class: "stat-label" }, s.label)
-      )
-    );
-    if (currentTemplate === "analytics" && totalItems > 0) {
-      const pct = Math.round((s.value / totalItems) * 100);
-      const colorMap = { blue: "primary", green: "green", purple: "accent", orange: "orange", cyan: "cyan", yellow: "yellow" };
-      card.append(
-        el("div", { class: "analytics-bar" },
-          el("div", { class: "analytics-bar-fill", style: { width: `${pct}%`, background: `var(--${colorMap[s.color] || "primary"})` } })
-        )
-      );
-    }
-    grid.append(card);
-  }
-  view.append(grid);
-
-  // Quick actions
-  const actions = el("div", { class: "quick-actions" });
-  actions.append(
-    el(
-      "button",
-      { class: "btn btn-primary", onclick: () => selectCollection("events") },
-      "📅 Manage Events"
-    ),
-    el(
-      "button",
-      { class: "btn btn-ghost", onclick: () => selectCollection("gallery") },
-      "🖼️ Manage Gallery"
-    ),
-    el(
-      "button",
-      { class: "btn btn-ghost", onclick: () => selectCollection("coordinators") },
-      "👥 Manage Coordinators"
-    ),
-    el(
-      "button",
-      { class: "btn btn-ghost", onclick: () => selectCollection("siteconfig") },
-      "⚙️ Site Settings"
-    )
-  );
-  view.append(actions);
-
-  // Content overview cards
-  const overviewGrid = el("div", { class: "grid", style: { gridTemplateColumns: "1fr 1fr", gap: "16px" } });
-
-  // Recent events card
-  const eventsCard = el("div", { class: "card" });
-  eventsCard.append(
+  view.append(
     el(
       "div",
-      { class: "card-head" },
-      el("div", null, el("h3", null, "📅 Upcoming Events")),
-      el(
-        "button",
-        { class: "btn btn-ghost btn-sm", onclick: () => selectCollection("events") },
-        "View All →"
-      )
-    )
-  );
-  const events = Array.isArray(store.events) ? store.events.slice(0, 3) : [];
-  if (events.length === 0) {
-    eventsCard.append(el("div", { class: "empty" }, el("div", { class: "empty-icon" }, "📅"), "No events yet"));
-  } else {
-    const list = el("div", { class: "activity-list" });
-    for (const ev of events) {
-      list.append(
-        el(
-          "div",
-          { class: "activity-item" },
-          el("div", { class: "activity-dot", style: { background: "var(--primary)" } }),
-          el("div", { style: { flex: "1" } },
-            el("div", { style: { fontWeight: "600", fontSize: "13px" } }, ev.title || "Untitled"),
-            ev.description ? el("div", { style: { fontSize: "12px", color: "var(--muted)", marginTop: "2px" } }, ev.description.slice(0, 80) + (ev.description.length > 80 ? "..." : "")) : null
-          )
-        )
-      );
-    }
-    eventsCard.append(list);
-  }
-  overviewGrid.append(eventsCard);
-
-  // Services card
-  const servicesCard = el("div", { class: "card" });
-  servicesCard.append(
-    el(
-      "div",
-      { class: "card-head" },
-      el("div", null, el("h3", null, "🤝 Services")),
-      el(
-        "button",
-        { class: "btn btn-ghost btn-sm", onclick: () => selectCollection("services") },
-        "View All →"
-      )
-    )
-  );
-  const svcs = Array.isArray(store.services) ? store.services.slice(0, 3) : [];
-  if (svcs.length === 0) {
-    servicesCard.append(el("div", { class: "empty" }, el("div", { class: "empty-icon" }, "🤝"), "No services yet"));
-  } else {
-    const list = el("div", { class: "activity-list" });
-    for (const s of svcs) {
-      list.append(
-        el(
-          "div",
-          { class: "activity-item" },
-          el("div", { class: "activity-dot", style: { background: "var(--green)" } }),
-          el("div", { style: { flex: "1" } },
-            el("div", { style: { fontWeight: "600", fontSize: "13px" } }, s.title || "Untitled"),
-            s.description ? el("div", { style: { fontSize: "12px", color: "var(--muted)", marginTop: "2px" } }, s.description.slice(0, 80) + (s.description.length > 80 ? "..." : "")) : null
-          )
-        )
-      );
-    }
-    servicesCard.append(list);
-  }
-  overviewGrid.append(servicesCard);
-
-  // Coordinators card
-  const coordCard = el("div", { class: "card" });
-  coordCard.append(
-    el(
-      "div",
-      { class: "card-head" },
-      el("div", null, el("h3", null, "👥 Coordinators")),
-      el(
-        "button",
-        { class: "btn btn-ghost btn-sm", onclick: () => selectCollection("coordinators") },
-        "View All →"
-      )
-    )
-  );
-  const coords = Array.isArray(store.coordinators) ? store.coordinators.slice(0, 4) : [];
-  if (coords.length === 0) {
-    coordCard.append(el("div", { class: "empty" }, el("div", { class: "empty-icon" }, "👥"), "No coordinators yet"));
-  } else {
-    const list = el("div", { class: "activity-list" });
-    for (const c of coords) {
-      list.append(
-        el(
-          "div",
-          { class: "activity-item" },
-          el("div", { class: "activity-dot", style: { background: "var(--accent)" } }),
-          el("div", { style: { flex: "1" } },
-            el("div", { style: { fontWeight: "600", fontSize: "13px" } }, c.name || "Unnamed"),
-            el("div", { style: { fontSize: "12px", color: "var(--muted)", marginTop: "2px" } }, c.role || "")
-          )
-        )
-      );
-    }
-    coordCard.append(list);
-  }
-  overviewGrid.append(coordCard);
-
-  // Gallery summary card
-  const galleryCard = el("div", { class: "card" });
-  galleryCard.append(
-    el(
-      "div",
-      { class: "card-head" },
-      el("div", null, el("h3", null, "🖼️ Gallery")),
-      el(
-        "button",
-        { class: "btn btn-ghost btn-sm", onclick: () => selectCollection("gallery") },
-        "View All →"
-      )
-    )
-  );
-  const gal = Array.isArray(store.gallery) ? store.gallery : [];
-  if (gal.length === 0) {
-    galleryCard.append(el("div", { class: "empty" }, el("div", { class: "empty-icon" }, "🖼️"), "No gallery folders yet"));
-  } else {
-    const list = el("div", { class: "activity-list" });
-    for (const g of gal) {
-      list.append(
-        el(
-          "div",
-          { class: "activity-item" },
-          el("div", { class: "activity-dot", style: { background: "var(--orange)" } }),
-          el("div", { style: { flex: "1" } },
-            el("div", { style: { fontWeight: "600", fontSize: "13px" } }, g.label || g.slug || "Unnamed"),
-            el("div", { style: { fontSize: "12px", color: "var(--muted)", marginTop: "2px" } }, `${g.images?.length || 0} images`)
-          )
-        )
-      );
-    }
-    galleryCard.append(list);
-  }
-  overviewGrid.append(galleryCard);
-
-  view.append(overviewGrid);
-
-  // Site info footer
-  if (store.siteconfig?.siteConfig) {
-    const sc = store.siteconfig.siteConfig;
-    const infoCard = el("div", { class: "card", style: { marginTop: "8px" } });
-    infoCard.append(
-      el("div", { class: "card-head" }, el("div", null, el("h3", null, "ℹ️ Site Information"))),
+      { class: "dashboard-hero" },
       el(
         "div",
-        { style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px", fontSize: "13px" } },
-        el("div", null,
-          el("div", { style: { color: "var(--muted)", fontSize: "11px", fontWeight: "600", textTransform: "uppercase", marginBottom: "4px" } }, "Organization"),
-          el("div", { style: { fontWeight: "600" } }, sc.orgName || "—")
+        { class: "dashboard-hero-copy" },
+        el("p", { class: "dashboard-eyebrow" }, "Content studio"),
+        el("h2", { class: "dashboard-title" }, "Welcome back"),
+        el(
+          "p",
+          { class: "dashboard-sub" },
+          "Pick a section below, edit with a live preview beside the form, then publish — the website updates itself."
         ),
-        el("div", null,
-          el("div", { style: { color: "var(--muted)", fontSize: "11px", fontWeight: "600", textTransform: "uppercase", marginBottom: "4px" } }, "Email"),
-          el("div", { style: { fontWeight: "500" } }, sc.email || "—")
-        ),
-        el("div", null,
-          el("div", { style: { color: "var(--muted)", fontSize: "11px", fontWeight: "600", textTransform: "uppercase", marginBottom: "4px" } }, "Phone"),
-          el("div", { style: { fontWeight: "500" } }, sc.phone || "—")
+        el(
+          "div",
+          { class: "dash-stats" },
+          el("div", { class: "dash-stat" }, el("b", null, String(totalLive)), el("span", null, "Live items")),
+          el("div", { class: "dash-stat" }, el("b", null, String(liveEvents)), el("span", null, "Upcoming events")),
+          el("div", { class: "dash-stat" }, el("b", null, String(photos)), el("span", null, "Photos")),
+          el(
+            "div",
+            { class: "dash-stat" },
+            el("b", null, String(countOf("members") + countOf("balvikas"))),
+            el("span", null, "Private records")
+          )
+        )
+      ),
+      el(
+        "button",
+        { class: "btn btn-ghost dashboard-hero-btn", onclick: () => selectCollection("siteconfig") },
+        "Site settings →"
+      )
+    )
+  );
+
+  view.append(
+    el(
+      "div",
+      { class: "workflow-strip", "aria-label": "Publishing workflow" },
+      el(
+        "div",
+        { class: "workflow-step" },
+        el("span", { class: "workflow-num" }, "1"),
+        el("div", null, el("strong", null, "Pick a section"), el("p", null, "Events, services, photos, people…"))
+      ),
+      el("span", { class: "workflow-arrow", "aria-hidden": "true" }, "→"),
+      el(
+        "div",
+        { class: "workflow-step" },
+        el("span", { class: "workflow-num" }, "2"),
+        el("div", null, el("strong", null, "Edit & preview"), el("p", null, "See exactly how it looks on the site."))
+      ),
+      el("span", { class: "workflow-arrow", "aria-hidden": "true" }, "→"),
+      el(
+        "div",
+        { class: "workflow-step" },
+        el("span", { class: "workflow-num" }, "3"),
+        el(
+          "div",
+          null,
+          el("strong", null, "Save & publish"),
+          el("p", null, "The bottom bar appears — or press Ctrl+S.")
         )
       )
-    );
-    view.append(infoCard);
+    )
+  );
+
+  view.append(dashboardSection("Website content", "These sections are visible to visitors."));
+  const contentGrid = el("div", { class: "manage-grid" });
+  for (const name of ["events", "services", "coordinators", "gallery", "homegallery", "about"]) {
+    contentGrid.append(manageCard(findView(name)));
   }
+  view.append(contentGrid);
+
+  view.append(dashboardSection("Numbers", "Counters and participation figures shown on the homepage."));
+  const numbersGrid = el("div", { class: "manage-grid" });
+  for (const name of ["stats", "activities"]) numbersGrid.append(manageCard(findView(name)));
+  view.append(numbersGrid);
+
+  view.append(dashboardSection("People", "Internal records, kept private and never published."));
+  const peopleGrid = el("div", { class: "manage-grid" });
+  for (const name of ["members", "balvikas"]) peopleGrid.append(manageCard(findView(name)));
+  view.append(peopleGrid);
+
+  view.append(dashboardSection("Settings", "Contact details and the identity shown across the site."));
+  view.append(
+    el(
+      "button",
+      { class: "manage-card manage-card-wide", type: "button", onclick: () => selectCollection("siteconfig") },
+      el("span", { class: "manage-icon", "aria-hidden": "true" }, "⚙️"),
+      el(
+        "span",
+        { class: "manage-body" },
+        el("span", { class: "manage-title" }, "Site Settings"),
+        el("span", { class: "manage-hint" }, sc.address || "Address, phone, email, map and social links"),
+        el("span", { class: "manage-site" }, [sc.email, sc.phone].filter(Boolean).join(" · ")),
+        el("span", { class: "manage-open" }, "Open section")
+      ),
+      el("span", { class: "manage-arrow", "aria-hidden": "true" }, "→")
+    )
+  );
 }
+
 
 /* ================================================================
    Dirty tracking
    ================================================================ */
 
+function setPublishBar(visible) {
+  const bar = $("#publish-bar");
+  if (bar) bar.hidden = !visible;
+  document.body.classList.toggle("is-dirty", !!visible);
+}
+
 function markDirty() {
   dirty = true;
   const s = $("#save-state");
-  if (!s) return;
-  s.textContent = "Unsaved changes";
-  s.className = "save-state";
+  if (s) {
+    s.textContent = "Unsaved changes";
+    s.className = "save-state";
+  }
+  setPublishBar(true);
 }
 
 function clearDirty(msg) {
   dirty = false;
   const s = $("#save-state");
-  if (!s) return;
-  s.textContent = msg || "";
-  s.className = "save-state saved";
+  if (s) {
+    s.textContent = msg || "";
+    s.className = "save-state saved";
+  }
+  setPublishBar(false);
 }
 
 /* ================================================================
@@ -975,7 +859,7 @@ function renderCollection(view, name, meta) {
   }
 
   // Header with count + select all + add button
-  const headerRight = el("div", { style: { display: "flex", alignItems: "center", gap: "12px" } });
+  const headerRight = el("div", { class: "collection-actions", style: { display: "flex", alignItems: "center", gap: "12px" } });
 
   if (allItems.length > 0) {
     const selectAllWrap = el("div", { class: "select-all-checkbox" });
@@ -1014,13 +898,24 @@ function renderCollection(view, name, meta) {
     headerRight.append(viewToggle);
     headerRight.append(el("button", { class: "btn btn-ghost btn-sm", onclick: () => exportSelectedJSON(name, meta) }, "📥 Export JSON"));
   }
-  headerRight.append(el("button", { class: "btn btn-primary btn-sm", onclick: () => { searchQuery = ""; sortBy = "default"; selectedItems = new Set(); editItem(name, null); } }, "+ Add Item"));
+  headerRight.append(
+    el("button", {
+      type: "button",
+      class: "btn btn-primary btn-sm",
+      onclick: () => {
+        searchQuery = "";
+        sortBy = "default";
+        selectedItems = new Set();
+        editItem(name, null);
+      },
+    }, meta.addLabel || `+ Add ${meta.label}`)
+  );
 
   card.append(
     el(
       "div",
-      { class: "card-head" },
-      el("div", null, el("h3", null, `${meta.icon} ${meta.label}`), el("p", null, `${allItems.length} item(s) total`)),
+      { class: "collection-topbar" },
+      pageHead(meta.icon, meta.label, `${allItems.length} item${allItems.length === 1 ? "" : "s"} · ${meta.hint || ""}`, meta.site || ""),
       headerRight
     )
   );
@@ -1082,7 +977,7 @@ function renderCollection(view, name, meta) {
   }
 
   // Grid of items
-  const grid = el("div", { class: "grid" });
+  const grid = el("div", { class: `grid view-${currentViewMode}` });
   const emptyState = el("div", { class: "empty" });
 
   renderCollectionGrid(grid, emptyState, name, allItems, filtered, meta, allItems.length > 0 ? el("span", { class: "results-count" }, `${filtered.length} shown`) : null, updateBulkToolbar);
@@ -1095,6 +990,8 @@ function renderCollection(view, name, meta) {
 function renderCollectionGrid(grid, emptyState, name, allItems, filtered, meta, resultsCount, updateBulkToolbar) {
   grid.innerHTML = "";
   emptyState.innerHTML = "";
+  grid.classList.toggle("view-list", currentViewMode !== "grid");
+  grid.classList.toggle("view-grid", currentViewMode === "grid");
 
   const canDrag = !searchQuery && sortBy === "default";
   if (!canDrag) grid.classList.add("drag-disabled");
@@ -1103,7 +1000,18 @@ function renderCollectionGrid(grid, emptyState, name, allItems, filtered, meta, 
   if (allItems.length === 0) {
     emptyState.append(
       el("div", { class: "empty-icon" }, meta.icon),
-      "No items yet. Click \"+ Add Item\" to create one."
+      el("h3", { class: "empty-title" }, `No ${meta.label.toLowerCase()} yet`),
+      el("p", { class: "empty-desc" }, meta.hint || "Add the first item to get started."),
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-primary",
+          style: { marginTop: "14px" },
+          onclick: () => editItem(name, null),
+        },
+        meta.addLabel || `+ Add ${meta.label}`
+      )
     );
     emptyState.style.display = "block";
     return;
@@ -1225,33 +1133,68 @@ function reorderItem(name, fromIndex, toIndex) {
   store[name].splice(toIndex > fromIndex ? toIndex - 1 : toIndex, 0, item);
 }
 
+/* ---------- Collection rows ---------- */
+
+/** Small status pills shown under each item's title. */
+function itemTags(name, item) {
+  const tags = [];
+  if (name === "events") {
+    if (!item.startsAt) {
+      tags.push({ text: "No date — hidden", tone: "warn" });
+    } else {
+      const end = item.endsAt || item.startsAt;
+      const ended = new Date(end).getTime() < Date.now();
+      const startD = new Date(item.startsAt);
+      const endD = new Date(end);
+      const multiDay = Boolean(item.endsAt) && startD.toDateString() !== endD.toDateString();
+      const dayCount =
+        Math.round(
+          (Date.UTC(endD.getFullYear(), endD.getMonth(), endD.getDate()) -
+            Date.UTC(startD.getFullYear(), startD.getMonth(), startD.getDate())) /
+            86_400_000,
+        ) + 1;
+      tags.push({
+        text: multiDay ? `${formatFriendly(item.startsAt)} → ${formatFriendly(end)}` : formatFriendly(item.startsAt),
+        tone: ended ? "muted" : "ok",
+      });
+      if (multiDay && dayCount > 1) tags.push({ text: `${dayCount} days`, tone: "muted" });
+      tags.push({ text: ended ? "Ended" : "Live", tone: ended ? "muted" : "ok" });
+    }
+    if (item.location) tags.push({ text: item.location, tone: "muted" });
+  } else if (name === "gallery") {
+    tags.push({ text: `${(item.images || []).length} photo(s)`, tone: "muted" });
+  } else if (name === "coordinators" && item.role) {
+    tags.push({ text: item.role, tone: "muted" });
+  } else if (name === "stats" && item.value !== undefined) {
+    tags.push({ text: `${item.value}${item.suffix ? " " + item.suffix : ""}`, tone: "muted" });
+  } else if (name === "activities" && item.value !== undefined) {
+    tags.push({ text: `${item.value}%`, tone: "muted" });
+  } else if (name === "homegallery") {
+    tags.push({ text: "Homepage memory", tone: "muted" });
+  }
+  return tags;
+}
+
 function collectionCard(name, item, index, updateBulkToolbar) {
   const title = pickTitle(item);
   const sub = pickSub(item);
   const preview = pickPreview(item);
   const isSelected = selectedItems.has(index);
-
-  // Drag handle (only when not searching/filtering/sorting)
   const canDrag = !searchQuery && sortBy === "default";
-  const handle = el("span", { class: "drag-handle" }, "⠿");
+  const tags = itemTags(name, item);
 
   const checkbox = el("input", { type: "checkbox" });
   checkbox.checked = isSelected;
-  checkbox.addEventListener("change", () => {
-    if (checkbox.checked) selectedItems.add(index);
-    else selectedItems.delete(index);
-    box.classList.toggle("selected", checkbox.checked);
-    if (updateBulkToolbar) updateBulkToolbar();
-  });
-
-  const checkmark = el("span", { class: "checkmark" }, "✓");
-  const checkboxWrap = el("label", { class: "item-checkbox" }, checkbox, checkmark);
+  const checkboxWrap = el("label", { class: "item-checkbox", title: "Select" },
+    checkbox,
+    el("span", { class: "checkmark" }, "✓")
+  );
 
   const box = el(
     "div",
     { class: `row${isSelected ? " selected" : ""}` },
     checkboxWrap,
-    canDrag ? handle : null,
+    canDrag ? el("span", { class: "drag-handle", title: "Drag to reorder" }, "⠿") : null,
     preview !== null
       ? el("img", { class: "thumb", src: preview, alt: "", onerror: "this.style.display='none'" })
       : null,
@@ -1259,17 +1202,32 @@ function collectionCard(name, item, index, updateBulkToolbar) {
       "div",
       { class: "row-main" },
       el("div", { class: "row-title" }, title),
-      sub ? el("div", { class: "row-sub" }, sub) : null
+      sub ? el("div", { class: "row-sub" }, sub) : null,
+      tags.length
+        ? el("div", { class: "row-tags" }, ...tags.map((t) => el("span", { class: `tag tag-${t.tone}` }, t.text)))
+        : null
     ),
     el(
       "div",
       { class: "row-actions" },
-      el("button", { class: "btn btn-ghost btn-sm", onclick: () => editItem(name, index) }, "✏️ Edit"),
-      el("button", { class: "btn btn-danger btn-sm", onclick: () => deleteItem(name, index) }, "🗑️")
+      el("button", { type: "button", class: "btn btn-ghost btn-sm", title: "Edit", onclick: () => editItem(name, index) }, "✏️ Edit"),
+      el("button", {
+        type: "button",
+        class: "btn btn-ghost btn-sm row-delete",
+        title: "Delete",
+        "aria-label": "Delete",
+        onclick: () => deleteItem(name, index),
+      }, "🗑️")
     )
   );
 
-  // Set up drag events
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) selectedItems.add(index);
+    else selectedItems.delete(index);
+    box.classList.toggle("selected", checkbox.checked);
+    if (updateBulkToolbar) updateBulkToolbar();
+  });
+
   if (canDrag) {
     box.draggable = true;
     box.addEventListener("dragstart", (e) => {
@@ -1277,13 +1235,11 @@ function collectionCard(name, item, index, updateBulkToolbar) {
       box.classList.add("dragging");
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("text/plain", String(index));
-      // Slight delay so the dragging class renders after the browser captures the ghost
       requestAnimationFrame(() => box.classList.add("dragging"));
     });
     box.addEventListener("dragend", () => {
       dragSourceIndex = null;
       box.classList.remove("dragging");
-      // Clean up all drag-over indicators
       document.querySelectorAll(".row.drag-over, .row.drag-over-bottom").forEach((el) => {
         el.classList.remove("drag-over", "drag-over-bottom");
       });
@@ -1292,7 +1248,6 @@ function collectionCard(name, item, index, updateBulkToolbar) {
 
   return box;
 }
-
 function escapeHtml(str) {
   const div = document.createElement("div");
   div.textContent = str;
@@ -1301,13 +1256,13 @@ function escapeHtml(str) {
 
 function pickTitle(item) {
   if (typeof item !== "object") return escapeHtml(String(item));
-  const raw = item.title || item.label || item.name || item.heading || item.strong || JSON.stringify(item).slice(0, 60);
+  const raw = item.title || item.label || item.name || item.heading || item.strong || item.key || JSON.stringify(item).slice(0, 60);
   return escapeHtml(String(raw));
 }
 
 function pickSub(item) {
   if (typeof item !== "object") return "";
-  const raw = item.description || item.role || item.text || item.href || "";
+  const raw = item.description || item.role || item.text || item.href || item.value || "";
   return escapeHtml(String(raw));
 }
 
@@ -1361,289 +1316,860 @@ function exportSelectedJSON(name, meta) {
 
 /* ---------- Edit / create ---------- */
 
+/* ================================================================
+   Item editor + gallery editor
+   ================================================================ */
+
+/** Right-hand preview: shows roughly how the item will look on the site. */
+function buildEditorAside(name, form) {
+  const aside = el("div", { class: "editor-aside-inner" });
+
+  const preview = el("div", { class: "preview-card" });
+  const imageBox = el("div", { class: "preview-image" });
+  const titleEl = el("div", { class: "preview-title" });
+  const metaEl = el("div", { class: "preview-meta" });
+  const bodyEl = el("div", { class: "preview-body" });
+  const viewMeta = findView(name);
+  const chrome = el(
+    "div",
+    { class: "preview-chrome", "aria-hidden": "true" },
+    el("span", { class: "preview-dots" }, el("i"), el("i"), el("i")),
+    el("span", { class: "preview-url" }, viewMeta?.site ? `Live site · ${viewMeta.site}` : "Live site preview")
+  );
+  preview.append(chrome, imageBox, titleEl, metaEl, bodyEl);
+  aside.append(el("div", { class: "aside-label" }, "Live preview — as visitors see it"), preview);
+
+  const val = (k) => form.querySelector(`[name="${k}"]`)?.value?.trim() || "";
+  const imageVal = () =>
+    form.querySelector('input[type="hidden"][name="image"], input[type="hidden"][name="src"]')?.value || "";
+
+  const paint = () => {
+    const image = imageVal();
+    imageBox.innerHTML = "";
+    if (image) {
+      imageBox.append(el("img", { src: image, alt: "", onerror: "this.style.display='none'" }));
+      imageBox.style.display = "block";
+    } else {
+      imageBox.style.display = "none";
+    }
+    titleEl.textContent = val("title") || val("name") || val("label") || val("heading") || "Untitled";
+    if (name === "stats") {
+      metaEl.textContent = [val("value"), val("suffix")].filter(Boolean).join(" ");
+    } else if (name === "activities") {
+      metaEl.textContent = val("value") ? `${val("value")}%` : "";
+    } else {
+      metaEl.textContent = [val("role"), val("date"), val("location")].filter(Boolean).join(" · ");
+    }
+    bodyEl.textContent = val("description") || "";
+    bodyEl.style.display = bodyEl.textContent ? "block" : "none";
+  };
+  form.addEventListener("input", paint);
+  form.addEventListener("change", paint);
+  paint();
+
+  if (name === "events") {
+    const status = el("div", { class: "aside-note" });
+    const paintStatus = () => {
+      const start = form.querySelector('[name="startsAt"]')?.value;
+      const end = form.querySelector('[name="endsAt"]')?.value;
+      status.className = "aside-note";
+      if (!start) {
+        status.classList.add("warn");
+        status.textContent = "⚠️ No start date — this event stays hidden from the site.";
+      } else if (end && new Date(end).getTime() < Date.now()) {
+        status.classList.add("warn");
+        status.textContent = "This event has already ended, so it is hidden from the site.";
+      } else if (!end) {
+        status.classList.add("warn");
+        status.textContent = `Visible until ${formatFriendly(start)} (the start time). Add an end time to keep it up longer.`;
+      } else {
+        status.classList.add("ok");
+        const startD = new Date(start);
+        const endD = new Date(end);
+        const dayCount =
+          Math.round(
+            (Date.UTC(endD.getFullYear(), endD.getMonth(), endD.getDate()) -
+              Date.UTC(startD.getFullYear(), startD.getMonth(), startD.getDate())) /
+              86_400_000,
+          ) + 1;
+        status.textContent = `✅ Visible on the site until ${formatFriendly(end)}${
+          dayCount > 1 ? ` (${dayCount} days)` : ""
+        }.`;
+      }
+    };
+    form.addEventListener("input", paintStatus);
+    form.addEventListener("change", paintStatus);
+    paintStatus();
+    aside.append(status);
+  }
+
+  if (viewMeta?.site === "Private") {
+    aside.append(el("div", { class: "aside-note warn" }, "🔒 Private records never appear on the public website."));
+  }
+  aside.append(
+    el(
+      "div",
+      { class: "aside-tip" },
+      el("kbd", null, "Ctrl+Enter"),
+      " save item · ",
+      el("kbd", null, "Esc"),
+      " close · publish from the bottom bar when done"
+    )
+  );
+  return aside;
+}
+
 function editItem(name, index) {
   const isNew = index === null;
   if (!isNew && (!Array.isArray(store[name]) || index < 0 || index >= store[name].length)) {
     toast("Invalid item index", "err");
     return;
   }
-  const item = isNew ? {} : { ...store[name][index] };
   if (name === "gallery") {
     editGalleryItem(index);
     return;
   }
-  openOverlay(`Edit ${COLLECTIONS.find((c) => c.name === name).label}`, (overlay) => {
-    const form = renderFormFor(name, item);
-    const actions = el(
-      "div",
-      { class: "editor-actions" },
-      el("div", { class: "spacer" }),
-      el("button", { class: "btn btn-ghost", onclick: () => overlay.remove() }, "Cancel"),
-      el(
-        "button",
-        {
-          class: "btn btn-primary",
-          onclick: (e) => {
-            e.preventDefault();
-            // Validate if rules exist for this collection
-            const rules = VALIDATION_RULES[name];
-            if (rules && !validateForm(form, rules)) return;
 
-            pushSnapshot();
-            const value = collectForm(form, name);
-            if (value === null) return;
-            if (isNew) {
-              if (Array.isArray(store[name])) store[name].push(value);
-              else store[name] = value;
-              logActivity("create", `Created <strong>${pickTitle(value)}</strong> in ${name}`);
-            } else {
-              if (Array.isArray(store[name])) store[name][index] = value;
-              else store[name] = value;
-              logActivity("update", `Updated <strong>${pickTitle(value)}</strong> in ${name}`);
-            }
-            markDirty();
-            overlay.remove();
-            render();
-            toast(isNew ? "✅ Added" : "✅ Updated");
+  const item = isNew ? {} : { ...store[name][index] };
+  const meta = findView(name) || { label: name, icon: "📄", site: "" };
+  const schema = SCHEMA[name] || {};
+  const singular = schema.singular || (meta.label || name).toLowerCase();
+
+  openOverlay(
+    isNew ? `New ${singular}` : `Edit ${singular}`,
+    (overlay) => {
+      const form = renderFormFor(name, item);
+      const aside = buildEditorAside(name, form);
+      const actions = el(
+        "div",
+        { class: "editor-actions" },
+        el("span", { class: "editor-hint" }, "Draft — then Save & publish in the bottom bar (Ctrl+S)"),
+        el("div", { class: "spacer" }),
+        el("button", { type: "button", class: "btn btn-ghost", onclick: () => overlay.remove() }, "Cancel"),
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn btn-primary",
+            onclick: (e) => {
+              e.preventDefault();
+              const rules = VALIDATION_RULES[name];
+              if (rules && !validateForm(form, rules)) return;
+
+              pushSnapshot();
+              const value = collectForm(form, name);
+              if (value === null) return;
+              if (isNew) {
+                if (Array.isArray(store[name])) store[name].push(value);
+                else store[name] = value;
+                logActivity("create", `Created <strong>${pickTitle(value)}</strong> in ${name}`);
+              } else {
+                if (Array.isArray(store[name])) store[name][index] = value;
+                else store[name] = value;
+                logActivity("update", `Updated <strong>${pickTitle(value)}</strong> in ${name}`);
+              }
+              markDirty();
+              overlay.remove();
+              render();
+              toast(isNew ? "✅ Added — publish when ready" : "✅ Updated — publish when ready");
+            },
           },
-        },
-        isNew ? "➕ Create" : "💾 Save"
-      )
-    );
-    return [form, actions];
-  });
+          isNew ? "➕ Create" : "💾 Save item"
+        )
+      );
+      return { body: form, aside, actions };
+    },
+    {
+      icon: meta.icon,
+      subtitle: isNew
+        ? `Add a new ${singular}. It stays a draft until you publish.`
+        : `${meta.site ? `Shown on ${meta.site}. ` : ""}${schema.intro || ""}`.trim(),
+      wide: true,
+    }
+  );
 }
 
-function editGalleryItem(index) {
-  const isNew = index === null;
-  const item = isNew
-    ? { slug: "", label: "", icon: "fa-om", description: "", images: [] }
-    : { ...store.gallery[index], images: [...store.gallery[index].images] };
+/* ---------- Gallery folder editor ---------- */
 
-  openOverlay(isNew ? "New Gallery Folder" : "Edit Gallery Folder", (overlay) => {
-    const form = el("div", {});
-    for (const [key, label, type] of [
-      ["slug", "Slug (URL path)", "text"],
-      ["label", "Label", "text"],
-      ["icon", "Icon key", "text"],
-      ["description", "Description", "textarea"],
-    ]) {
-      form.append(
-        el(
-          "div",
-          { class: "field" },
-          el("label", null, label),
-          type === "textarea"
-            ? el("textarea", { name: key, rows: 3 }, item[key] ?? "")
-            : el("input", { type: "text", name: key, value: item[key] ?? "" })
-        )
-      );
-    }
+function galleryImageCard(folder, i, repaint) {
+  const img = folder.images[i];
+  const card = el("div", { class: "gallery-edit-card" });
+  const preview = el("img", { src: img.src, alt: "", onerror: "this.style.display='none'" });
+  const titleInput = el("input", {
+    type: "text",
+    value: img.title || "",
+    placeholder: "Photo title",
+    oninput: (e) => {
+      img.title = e.target.value;
+      markDirty();
+    },
+  });
+  const captionInput = el("input", {
+    type: "text",
+    value: img.description || "",
+    placeholder: "Caption",
+    oninput: (e) => {
+      img.description = e.target.value;
+      markDirty();
+    },
+  });
 
-    form.append(el("hr", { class: "separator" }));
-    form.append(el("h3", { style: { fontSize: "14px", marginBottom: "10px", fontWeight: "700" } }, `📸 Images (${item.images.length})`));
-    const imgBox = el("div", {});
-    const countEl = form.querySelector("h3");
-
-    const addImageRow = (img) => {
-      imgBox.append(
-        el(
-          "div",
-          { class: "sub-item" },
-          el("img", { class: "thumb", src: img.src, alt: "", onerror: "this.style.display='none'" }),
-          el("input", { type: "text", value: img.src, placeholder: "Image URL", oninput: (e) => (img.src = e.target.value) }),
-          el("input", { type: "text", value: img.title || "", placeholder: "Title", style: { maxWidth: "130px" }, oninput: (e) => (img.title = e.target.value) }),
-          el("input", { type: "text", value: img.description || "", placeholder: "Caption", style: { maxWidth: "150px" }, oninput: (e) => (img.description = e.target.value) }),
-          el(
-            "button",
-            {
-              class: "btn btn-danger btn-sm",
-              onclick: () => {
-                const idx = item.images.indexOf(img);
-                if (idx !== -1) item.images.splice(idx, 1);
-                img.remove();
-                markDirty();
-                countEl.textContent = `📸 Images (${item.images.length})`;
-              },
-            },
-            "✕"
-          )
-        )
-      );
-    };
-    item.images.forEach(addImageRow);
-    const addImg = el(
-      "button",
-      {
-        class: "btn btn-ghost btn-sm",
-        style: { marginTop: "8px" },
-        onclick: () => {
-          const img = { src: "", title: "", description: "" };
-          item.images.push(img);
-          addImageRow(img);
-          markDirty();
-          countEl.textContent = `📸 Images (${item.images.length})`;
-        },
-      },
-      "+ Add image"
-    );
-    imgBox.append(addImg);
-    form.append(imgBox);
-
-    const uploadBox = el("div", { class: "field", style: { marginTop: "14px" } });
-    uploadBox.append(el("label", null, "📤 Upload image (appends to list)"));
-    const fileInput = el("input", {
+  const replace = el("label", { class: "btn btn-ghost btn-sm ge-replace", title: "Replace photo" },
+    "🔄",
+    el("input", {
       type: "file",
       accept: "image/*",
       onchange: async (e) => {
         const file = e.target.files[0];
         if (!file) return;
         try {
-          const target = uploadUrl();
-          if (!target) return;
-          const res = await fetch(target.url, {
-            method: "POST",
-            headers: authHeaders({
-              "Content-Type": "application/octet-stream",
-              "X-Filename": file.name,
-              "X-Samithi-Id": target.samithi,
-            }),
-            body: await file.arrayBuffer(),
-          });
-          const json = await res.json();
-          if (!res.ok) throw new Error(json.error || "upload failed");
-          const img = { src: json.url, title: "", description: "" };
-          item.images.push(img);
-          addImageRow(img);
+          img.src = await uploadImageFile(file);
           markDirty();
-          countEl.textContent = `📸 Images (${item.images.length})`;
-          toast("✅ Image uploaded");
+          repaint();
+          toast("✅ Photo replaced — publish to go live");
         } catch (err) {
           toast(err.message, "err");
         }
       },
-    });
-    uploadBox.append(fileInput);
-    form.append(uploadBox);
+    })
+  );
 
-    const actions = el(
-      "div",
-      { class: "editor-actions" },
-      el("div", { class: "spacer" }),
-      el("button", { class: "btn btn-ghost", onclick: () => overlay.remove() }, "Cancel"),
-      el(
-        "button",
-        {
-          class: "btn btn-primary",
-          onclick: () => {
-            const slug = form.querySelector("input[name=slug]").value.trim();
-            const existing = store.gallery.findIndex((g) => g.slug === slug);
-            if (!slug) {
-              toast("Slug is required", "err");
-              return;
+  const up = el("button", {
+    type: "button",
+    class: "btn btn-ghost btn-sm",
+    title: "Move left",
+    "aria-label": "Move left",
+    disabled: i === 0 ? "disabled" : undefined,
+    onclick: () => {
+      [folder.images[i - 1], folder.images[i]] = [folder.images[i], folder.images[i - 1]];
+      markDirty();
+      repaint();
+    },
+  }, "←");
+
+  const down = el("button", {
+    type: "button",
+    class: "btn btn-ghost btn-sm",
+    title: "Move right",
+    "aria-label": "Move right",
+    disabled: i === folder.images.length - 1 ? "disabled" : undefined,
+    onclick: () => {
+      [folder.images[i + 1], folder.images[i]] = [folder.images[i], folder.images[i + 1]];
+      markDirty();
+      repaint();
+    },
+  }, "→");
+
+  const remove = el("button", {
+    type: "button",
+    class: "btn btn-danger btn-sm",
+    title: "Remove photo",
+    "aria-label": "Remove photo",
+    onclick: () => {
+      folder.images.splice(i, 1);
+      markDirty();
+      repaint();
+    },
+  }, "🗑️");
+
+  card.append(
+    preview,
+    el("div", { class: "ge-body" }, titleInput, captionInput),
+    el("div", { class: "ge-actions" }, up, down, replace, remove)
+  );
+  return card;
+}
+
+function editGalleryItem(index) {
+  const isNew = index === null;
+  const source = isNew
+    ? { slug: "", label: "", icon: "fa-om", description: "", images: [] }
+    : store.gallery[index];
+  const item = {
+    ...source,
+    images: (source.images || []).map((img) => ({ ...img })),
+  };
+
+  openOverlay(
+    isNew ? "New gallery folder" : "Edit gallery folder",
+    (overlay) => {
+      const form = el("div", { class: "form-body" });
+
+      const details = el("section", { class: "form-section" });
+      details.append(el("h4", { class: "form-section-title" }, "Folder details"));
+      const grid = el("div", { class: "field-grid" });
+
+      const slugField = fieldShell("Slug (URL path)", "gallery-slug", { required: true });
+      const slugInput = el("input", {
+        type: "text",
+        id: "gallery-slug",
+        name: "slug",
+        value: item.slug,
+        placeholder: "e.g. balvikas",
+      });
+      slugField.append(slugInput, el("p", { class: "field-help" }, "Lowercase, no spaces. Used in /gallery/<slug>."));
+
+      const labelField = fieldShell("Folder name", "gallery-label", { required: true });
+      const labelInput = el("input", {
+        type: "text",
+        id: "gallery-label",
+        name: "label",
+        value: item.label,
+        placeholder: "e.g. Balvikas",
+      });
+      labelField.append(labelInput);
+
+      const iconField = fieldShell("Icon", "gallery-icon");
+      const iconInput = el("select", { id: "gallery-icon", name: "icon" });
+      for (const [value, label] of [
+        ["fa-om", "🕉️ Om"],
+        ["fa-children", "🧒 Children"],
+        ["fa-broom", "🧹 Cleaning"],
+        ["fa-drum", "🥁 Bhajans"],
+        ["fa-utensils", "🍲 Food"],
+        ["fa-hand-holding-heart", "🤲 Seva"],
+        ["fa-camera", "📷 Photos"],
+      ]) {
+        iconInput.append(el("option", { value, selected: value === item.icon ? "selected" : null }, label));
+      }
+      if (item.icon && !iconInput.querySelector(`option[value="${item.icon}"]`)) {
+        iconInput.append(el("option", { value: item.icon, selected: "selected" }, `${item.icon} (current)`));
+      }
+      iconField.append(iconInput);
+
+      const descField = fieldShell("Description", "gallery-description", { wide: true });
+      const descInput = el("textarea", {
+        id: "gallery-description",
+        name: "description",
+        rows: 3,
+        placeholder: "What does this folder show?",
+      }, item.description || "");
+      descField.append(descInput);
+
+      grid.append(slugField, labelField, iconField, descField);
+      details.append(grid);
+      form.append(details);
+
+      const photos = el("section", { class: "form-section" });
+      const countPill = el("span", { class: "count-pill" }, String(item.images.length));
+      photos.append(
+        el(
+          "div",
+          { class: "form-section-head" },
+          el("h4", { class: "form-section-title" }, "Photos"),
+          countPill
+        )
+      );
+
+      const photoGrid = el("div", { class: "gallery-edit-grid" });
+      const empty = el("p", { class: "field-help" }, "No photos yet. Upload the first one below.");
+      const repaint = () => {
+        photoGrid.innerHTML = "";
+        item.images.forEach((_, i) => photoGrid.append(galleryImageCard(item, i, repaint)));
+        countPill.textContent = String(item.images.length);
+        empty.style.display = item.images.length ? "none" : "block";
+      };
+      repaint();
+
+      const upload = el(
+        "label",
+        { class: "image-drop" },
+        el("span", { class: "image-drop-icon", "aria-hidden": "true" }, "📤"),
+        el("span", null, "Upload photos"),
+        el("span", { class: "image-drop-hint" }, "Select several at once — JPG, PNG or WebP"),
+        el("input", {
+          type: "file",
+          accept: "image/*",
+          multiple: "multiple",
+          onchange: async (e) => {
+            const files = [...e.target.files];
+            if (!files.length) return;
+            for (const file of files) {
+              try {
+                const url = await uploadImageFile(file);
+                item.images.push({ src: url, title: "", description: "" });
+                markDirty();
+              } catch (err) {
+                toast(err.message, "err");
+              }
             }
-            if (existing !== -1 && existing !== index) {
-              toast("Slug already exists", "err");
-              return;
-            }
-            item.slug = slug;
-            item.label = form.querySelector("input[name=label]").value.trim() || slug;
-            item.icon = form.querySelector("input[name=icon]").value.trim() || "fa-om";
-            item.description = form.querySelector("textarea[name=description]").value;
-            item.images = item.images.filter((img) => img.src);
-            pushSnapshot();
-            if (isNew) store.gallery.push(item);
-            else store.gallery[index] = item;
-            markDirty();
-            overlay.remove();
-            render();
-            toast(isNew ? "✅ Gallery folder added" : "✅ Gallery folder updated");
+            repaint();
+            e.target.value = "";
+            toast("✅ Photos uploaded — publish to go live");
           },
-        },
-        isNew ? "➕ Create Folder" : "💾 Save Folder"
-      )
-    );
-    return [form, actions];
+        })
+      );
+
+      photos.append(photoGrid, empty, upload);
+      form.append(photos);
+
+      const actions = el(
+        "div",
+        { class: "editor-actions" },
+        el("span", { class: "editor-hint" }, `${item.images.length} photo(s)`),
+        el("div", { class: "spacer" }),
+        el("button", { type: "button", class: "btn btn-ghost", onclick: () => overlay.remove() }, "Cancel"),
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn btn-primary",
+            onclick: () => {
+              const slug = slugInput.value.trim().toLowerCase().replace(/\s+/g, "-");
+              if (!slug) {
+                toast("Slug is required", "err");
+                slugInput.focus();
+                return;
+              }
+              const existing = store.gallery.findIndex((g) => g.slug === slug);
+              if (existing !== -1 && existing !== index) {
+                toast("That slug is already used by another folder", "err");
+                return;
+              }
+              pushSnapshot();
+              item.slug = slug;
+              item.label = labelInput.value.trim() || slug;
+              item.icon = iconInput.value;
+              item.description = descInput.value;
+              item.images = item.images.filter((img) => img.src);
+              if (isNew) store.gallery.push(item);
+              else store.gallery[index] = item;
+              markDirty();
+              overlay.remove();
+              render();
+              toast(isNew ? "✅ Gallery folder added — publish when ready" : "✅ Gallery folder updated — publish when ready");
+            },
+          },
+          isNew ? "➕ Create folder" : "💾 Save folder"
+        )
+      );
+
+      const aside = el(
+        "div",
+        { class: "editor-aside-inner" },
+        el("div", { class: "aside-label" }, "Folder cover — live preview"),
+        el(
+          "div",
+          { class: "preview-card" },
+          el("div", { class: "preview-chrome", "aria-hidden": "true" },
+            el("span", { class: "preview-dots" }, el("i"), el("i"), el("i")),
+            el("span", { class: "preview-url" }, "Live site · Gallery pages")),
+          el("div", { class: "preview-image" }, el("img", { src: item.images[0]?.src || "", alt: "", onerror: "this.style.display='none'" })),
+          el("div", { class: "preview-title" }, item.label || item.slug || "Gallery folder"),
+          el("div", { class: "preview-body" }, "The first photo is used as the folder cover.")
+        ),
+        el("div", { class: "aside-tip" }, "Use ← → on a photo to reorder. The first one becomes the cover. Ctrl+Enter saves the folder.")
+      );
+
+      return { body: form, aside, actions };
+    },
+    {
+      icon: "🖼️",
+      subtitle: "Folders group photos on the gallery pages. Upload, caption and reorder photos here.",
+      wide: true,
+    }
+  );
+}
+
+/* ================================================================
+   Form helpers + generated editor fields
+   ================================================================ */
+
+// Chennai time is the reference for this Samithi; new dates are written
+// back with the same offset as the value they replace (or this default).
+const DEFAULT_TZ_OFFSET = "+05:30";
+
+function isoParts(value) {
+  const m = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+  if (!m) return null;
+  return { date: `${m[1]}-${m[2]}-${m[3]}`, time: m[4] ? `${m[4]}:${m[5]}` : "00:00" };
+}
+
+function toDatetimeLocal(value) {
+  const p = isoParts(value);
+  return p ? `${p.date}T${p.time}` : "";
+}
+
+function isoOffset(value) {
+  const m = String(value || "").match(/(Z|[+-]\d{2}:?\d{2})$/);
+  return m ? m[1] : null;
+}
+
+function fromDatetimeLocal(value, offset) {
+  if (!value) return "";
+  const m = String(value).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  if (!m) return value;
+  return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:00${offset || DEFAULT_TZ_OFFSET}`;
+}
+
+/** Friendly label from either an ISO string or a datetime-local value. */
+function formatFriendly(value) {
+  const p = isoParts(value);
+  if (!p) return String(value || "");
+  const [y, mo, d] = p.date.split("-").map(Number);
+  const [h, mi] = p.time.split(":").map(Number);
+  const date = new Date(y, mo - 1, d, h, mi);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString(undefined, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "numeric",
+    minute: "2-digit",
   });
 }
 
-function renderFormFor(name, item) {
-  const wrap = el("div", {});
-  const keys = fieldKeysFor(name);
-  const known = new Set(keys.filter((k) => !k.startsWith("__")));
-  const defined = keys.filter((k) => !k.startsWith("__"));
-  // FIELD_DEFS-only keys (no generic base list) for brand-new items.
-  const defs = FIELD_DEFS[name] || {};
-  const defOnly = Object.keys(defs).filter((k) => !k.startsWith("__"));
-  // Union: existing keys first (stable order), then defined-but-missing keys
-  // so older items (e.g. events saved before `date` existed) still show the
-  // full current form instead of hiding new fields. Brand-new items show
-  // ONLY their FIELD_DEFS fields — never the generic base list.
-  const existingKeys = Object.keys(item).filter((k) => known.has(k));
-  const isNew = Object.keys(item).length === 0;
-  const fieldNames = isNew
-    ? (defOnly.length ? defOnly : defined)
-    : [...existingKeys, ...defined.filter((k) => !existingKeys.includes(k))];
+function fieldShell(labelText, id, opts = {}) {
+  const field = el("div", { class: `field${opts.wide ? " field-wide" : ""}` });
+  const label = el("label", { for: id }, labelText);
+  if (opts.required) label.append(el("span", { class: "req", title: "Required" }, " *"));
+  field.append(label);
+  return field;
+}
 
-  for (const key of fieldNames) {
-    const def = FIELD_DEFS[name]?.[key];
-    const value = item[key];
-    wrap.append(renderField(name, key, value, def));
+/** Page-level header used by collection and settings screens. */
+function pageHead(icon, title, subtitle, where) {
+  return el(
+    "div",
+    { class: "page-head" },
+    el("span", { class: "page-head-icon", "aria-hidden": "true" }, icon),
+    el(
+      "div",
+      { class: "page-head-body" },
+      el("h2", { class: "page-head-title" }, title),
+      subtitle ? el("p", { class: "page-head-sub" }, subtitle) : null,
+      where
+        ? el(
+            "span",
+            { class: `page-head-where${where === "Private" ? " is-private" : ""}` },
+            where === "Private" ? "🔒 Private — not published" : `On the site: ${where}`
+          )
+        : null
+    ),
+    el(
+      "div",
+      { class: "page-workflow", "aria-hidden": "true" },
+      el("span", { class: "page-step is-now" }, el("b", null, "1"), "Browse"),
+      el("span", { class: "page-step-arrow" }, "→"),
+      el("span", { class: "page-step" }, el("b", null, "2"), "Edit"),
+      el("span", { class: "page-step-arrow" }, "→"),
+      el("span", { class: "page-step" }, el("b", null, "3"), "Publish"),
+      el("kbd", { class: "page-step-kbd" }, "Ctrl+S")
+    )
+  );
+}
+
+/* ---------- Generated form ---------- */
+
+/** Read a dotted path ("schedule.weekday") from an item. */
+function getPath(obj, path) {
+  return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
+/** Write a dotted path into a plain object, creating parents. */
+function setPath(obj, path, value) {
+  const parts = path.split(".");
+  let cur = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const k = parts[i];
+    if (!cur[k] || typeof cur[k] !== "object" || Array.isArray(cur[k])) cur[k] = {};
+    cur = cur[k];
   }
-  // Upload widgets only for image-ish keys that are part of the form —
-  // collections whose FIELD_DEFS dropped images (e.g. events) stop asking.
-  const imgKeys = fieldNames.filter((k) => /image|img|src|avatar|photo/i.test(k));
-  if (imgKeys.length) {
-    wrap.append(el("hr", { class: "separator" }));
-    for (const k of imgKeys) {
-      wrap.append(uploadField(k, item));
+  cur[parts[parts.length - 1]] = value;
+}
+
+/** Merge a patch into base; arrays and scalars replace, plain objects merge. */
+function deepMerge(base, patch) {
+  const out = Array.isArray(base) ? [...base] : { ...base };
+  for (const [k, v] of Object.entries(patch)) {
+    if (
+      v && typeof v === "object" && !Array.isArray(v) &&
+      out[k] && typeof out[k] === "object" && !Array.isArray(out[k])
+    ) {
+      out[k] = deepMerge(out[k], v);
+    } else {
+      out[k] = v;
     }
   }
+  return out;
+}
+
+function renderFormFor(name, item) {
+  const schema = SCHEMA[name] || { groups: [], fields: {} };
+  const defs = schema.fields || {};
+  const wrap = el("div", { class: "form-body" });
+  const rendered = new Set();
+
+  // Preserve keys that are not described by the schema so no CMS data is
+  // silently dropped when an item is edited. A key covered by dotted fields
+  // (e.g. "schedule" via "schedule.weekday") counts as described.
+  const unknown = Object.keys(item).filter(
+    (k) =>
+      !defs[k] &&
+      k !== "images" &&
+      !Object.keys(defs).some((d) => d.startsWith(`${k}.`))
+  );
+
+  const groups =
+    schema.groups && schema.groups.length
+      ? schema.groups
+      : [{ title: "", fields: Object.keys(defs) }];
+
+  for (const group of groups) {
+    const section = el("section", { class: "form-section" });
+    if (group.title) section.append(el("h4", { class: "form-section-title" }, group.title));
+    const grid = el("div", { class: "field-grid" });
+    for (const key of group.fields) {
+      if (!defs[key]) continue;
+      grid.append(renderField(name, key, getPath(item, key), defs[key]));
+      rendered.add(key);
+    }
+    section.append(grid);
+    if (group.note) section.append(el("p", { class: "form-note" }, group.note));
+    wrap.append(section);
+  }
+
+  if (unknown.length) {
+    const section = el("section", { class: "form-section" });
+    section.append(el("h4", { class: "form-section-title" }, "Other fields"));
+    const grid = el("div", { class: "field-grid" });
+    for (const key of unknown) grid.append(renderField(name, key, item[key], {}));
+    section.append(grid);
+    wrap.append(section);
+  }
+
   return wrap;
 }
 
-function fieldKeysFor(name) {
-  const defs = FIELD_DEFS[name] || {};
-  const defKeys = Object.keys(defs).filter((k) => !k.startsWith("__"));
-  const extra = defs.__extra || [];
-  const base = ["title", "description", "name", "role", "label", "value", "icon", "href"];
-  const seen = new Set([...base, ...defKeys, ...extra]);
-  return [...seen];
-}
+function renderField(name, key, value, def = {}) {
+  const type = def.type || (typeof value === "number" ? "number" : "text");
+  const id = `f-${name}-${key}`;
+  const field = fieldShell(def.label || humanize(key), id, {
+    required: def.required,
+    wide: type === "textarea" || type === "items" || type === "image",
+  });
 
-function formatJson(value) {
-  if (value === undefined || value === null || value === "") return "";
-  try {
-    return JSON.stringify(value, null, 2);
-  } catch {
-    return "";
-  }
-}
-
-function renderField(name, key, value, def) {
-  const isTextarea = def?.type === "textarea" || (typeof value === "string" && value.length > 90);
-  const isNumber = def?.type === "number" || typeof value === "number";
-  const label = humanize(key);
+  const common = { id, name: key };
+  if (def.placeholder) common.placeholder = def.placeholder;
+  if (def.coerce) common["data-coerce"] = def.coerce;
 
   let input;
-  if (isNumber) {
-    input = el("input", { type: "number", name: key, value: value ?? 0 });
-  } else if (def?.type === "json") {
-    input = el("textarea", { name: key, rows: 6, class: "json-field" }, formatJson(value));
-    input.dataset.json = "1";
-  } else if (isTextarea) {
-    input = el("textarea", { name: key, rows: 4 }, value ?? "");
-  } else if (def?.options) {
-    input = el(
-      "select",
-      { name: key },
-      ...def.options.map((o) => el("option", { value: o, selected: o === value ? "selected" : null }, o))
-    );
-  } else {
-    input = el("input", { type: "text", name: key, value: value ?? "" });
+  switch (type) {
+    case "textarea":
+      input = el("textarea", { ...common, rows: def.rows || 4 }, value ?? "");
+      break;
+    case "items":
+      input = renderItemsField(common, value);
+      break;
+    case "image":
+      input = renderImageField(common, value, def);
+      break;
+    case "select": {
+      input = el("select", common);
+      const options = def.options || [];
+      for (const opt of options) {
+        const v = typeof opt === "string" ? opt : opt.value;
+        const l = typeof opt === "string" ? opt : opt.label;
+        input.append(el("option", { value: v, selected: v === value ? "selected" : null }, l));
+      }
+      if (value && !options.some((o) => (typeof o === "string" ? o : o.value) === value)) {
+        input.append(el("option", { value, selected: "selected" }, `${value} (current)`));
+      }
+      break;
+    }
+    case "datetime-local":
+      input = el("input", { ...common, type: "datetime-local", value: toDatetimeLocal(value) });
+      input.dataset.iso = "1";
+      input.dataset.offset = isoOffset(value) || DEFAULT_TZ_OFFSET;
+      break;
+    case "number":
+      input = el("input", {
+        ...common,
+        type: "number",
+        value: value ?? "",
+        min: def.min,
+        max: def.max,
+        step: def.step,
+      });
+      break;
+    case "url":
+      input = el("input", { ...common, type: "url", value: value ?? "" });
+      break;
+    case "email":
+      input = el("input", { ...common, type: "email", value: value ?? "" });
+      break;
+    case "tel":
+      input = el("input", { ...common, type: "tel", value: value ?? "" });
+      break;
+    default:
+      input = el("input", { ...common, type: "text", value: value ?? "" });
   }
-  return el("div", { class: "field" }, el("label", null, label), input);
+
+  field.append(input);
+  if (def.help) field.append(el("p", { class: "field-help" }, def.help));
+  return field;
 }
+
+/* ---------- About-style repeatable points ---------- */
+
+function renderItemsField(common, value) {
+  const box = el("div", { class: "items-editor" });
+  const hidden = el("input", { type: "hidden", name: common.name, "data-json": "1" });
+  const list = el("div", { class: "items-list" });
+  const items = Array.isArray(value)
+    ? value.map((it) => ({ strong: it.strong || "", text: it.text || "" }))
+    : [];
+
+  const sync = () => {
+    hidden.value = JSON.stringify(items);
+  };
+
+  const addRow = (item) => {
+    const row = el(
+      "div",
+      { class: "item-row" },
+      el("input", {
+        type: "text",
+        class: "item-strong",
+        placeholder: "Lead-in (bold)",
+        value: item.strong || "",
+        oninput: (e) => {
+          item.strong = e.target.value;
+          sync();
+        },
+      }),
+      el("input", {
+        type: "text",
+        class: "item-text",
+        placeholder: "Explanation",
+        value: item.text || "",
+        oninput: (e) => {
+          item.text = e.target.value;
+          sync();
+        },
+      }),
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-danger btn-sm",
+          title: "Remove this point",
+          onclick: () => {
+            items.splice(items.indexOf(item), 1);
+            row.remove();
+            sync();
+          },
+        },
+        "✕"
+      )
+    );
+    list.append(row);
+  };
+
+  items.forEach(addRow);
+  sync();
+  box.append(
+    hidden,
+    list,
+    el(
+      "button",
+      {
+        type: "button",
+        class: "btn btn-ghost btn-sm",
+        onclick: () => {
+          const item = { strong: "", text: "" };
+          items.push(item);
+          addRow(item);
+          sync();
+        },
+      },
+      "+ Add point"
+    )
+  );
+  return box;
+}
+
+/* ---------- Image picker with upload ---------- */
+
+function renderImageField(common, value, def = {}) {
+  const state = { value: value || "" };
+  const hidden = el("input", { type: "hidden", name: common.name, value: state.value });
+  const preview = el("div", { class: "image-preview" });
+  const urlInput = el("input", {
+    type: "text",
+    class: "image-url",
+    value: state.value,
+    placeholder: "Image path or URL",
+  });
+
+  const paint = () => {
+    hidden.value = state.value;
+    preview.innerHTML = "";
+    if (state.value) {
+      preview.append(el("img", { src: state.value, alt: "", onerror: "this.style.display='none'" }));
+      const path = el("span", { class: "path" }, state.value);
+      path.append(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn btn-ghost btn-sm",
+            onclick: () => {
+              state.value = "";
+              urlInput.value = "";
+              paint();
+            },
+          },
+          "Clear"
+        )
+      );
+      preview.append(path);
+    } else {
+      preview.append(el("span", { class: "image-empty" }, "No photo selected"));
+    }
+  };
+
+  urlInput.addEventListener("input", () => {
+    state.value = urlInput.value.trim();
+    paint();
+  });
+
+  const fileInput = el("input", {
+    type: "file",
+    accept: "image/*",
+    onchange: async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const url = await uploadImageFile(file);
+        state.value = url;
+        urlInput.value = url;
+        paint();
+        markDirty();
+        toast("✅ Photo uploaded — publish to go live");
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        e.target.value = "";
+      }
+    },
+  });
+
+  const drop = el(
+    "label",
+    { class: "image-drop" },
+    el("span", { class: "image-drop-icon", "aria-hidden": "true" }, "📤"),
+    el("span", null, def.required ? "Upload a photo" : "Upload or replace photo"),
+    el("span", { class: "image-drop-hint" }, "JPG, PNG or WebP"),
+    fileInput
+  );
+
+  const box = el("div", { class: "image-field" }, hidden, preview, urlInput, drop);
+  paint();
+  return box;
+}
+
+/* ---------- Collect form values ---------- */
 
 function collectForm(form, name) {
   const out = {};
@@ -1653,6 +2179,13 @@ function collectForm(form, name) {
     if (!input.name) continue;
     if (input.name.startsWith("__") || input.dataset.tmp) continue;
     const v = input.value;
+
+    if (input.dataset.iso) {
+      if (!v.trim()) continue;
+      out[input.name] = fromDatetimeLocal(v, input.dataset.offset);
+      continue;
+    }
+
     if (input.dataset.json) {
       const trimmed = v.trim();
       if (!trimmed) {
@@ -1667,11 +2200,22 @@ function collectForm(form, name) {
       }
       continue;
     }
+
     const val = input.type === "number" ? (v === "" ? 0 : Number(v)) : v;
+    if (input.name.includes(".")) {
+      // Nested field (e.g. schedule.weekday): merge into the item instead of
+      // replacing its parent object wholesale.
+      if (v === "") {
+        setPath(out, input.name, input.type === "number" || input.dataset.coerce === "number" ? null : "");
+      } else {
+        setPath(out, input.name, input.type === "number" || input.dataset.coerce === "number" ? Number(v) : v);
+      }
+      continue;
+    }
     if (isArrayCollection && val === "") continue;
     out[input.name] = val;
   }
-  return { ...base, ...out };
+  return deepMerge(base, out);
 }
 
 /* ---------- Delete ---------- */
@@ -1685,185 +2229,242 @@ function deleteItem(name, index) {
   toast("🗑️ Deleted");
 }
 
-/* ================================================================
-   Site config
-   ================================================================ */
+// The public site falls back to these built-in values when a key is missing
+// from siteconfig.json, so the editor shows the same effective values the
+// website is currently serving (and writes them explicitly once saved).
+const SITE_DEFAULTS = {
+  name: "Valasaravakkam Samithi",
+  shortName: "SSSSO",
+  orgName: "Sri Sathya Sai Seva Organisation",
+  zone: "Chennai Metro West",
+  tagline: "Love All, Serve All. Help Ever, Hurt Never.",
+  email: "valasaravakkamsamithi1@gmail.com",
+  phone: "+91 9087951742",
+  address: "17, Chintamani Vinayagar Koil St, Alwartirunagar, Chennai, Tamil Nadu 600087",
+  whatsapp: "/#contact",
+  youtube: "https://www.youtube.com/@valasaravakkamsamithi9258",
+  mapsEmbed:
+    "https://www.google.com/maps/embed?pb=!1m2!2m1!1s17%2C%20Chintamani%20Vinayagar%20Koil%20St%2C%20Alwartirunagar%2C%20Chennai%2C%20Tamil%20Nadu%20600087",
+};
 
 function renderSiteConfig(view) {
   const data = store.siteconfig || {};
-  const sc = data.siteConfig || {};
+  const stored = data.siteConfig || {};
+  const sc = sessionMode ? stored : { ...SITE_DEFAULTS, ...stored };
+  const social = Array.isArray(data.socialLinks) ? data.socialLinks.map((l) => ({ ...l })) : [];
+  const nav = Array.isArray(data.navLinks) ? data.navLinks.map((l) => ({ ...l })) : [];
 
-  const card = el("div", { class: "card" });
+  view.append(
+    pageHead(
+      "⚙️",
+      "Site Settings",
+      "Identity, contact details and links used across the whole site.",
+      "Header, footer and contact"
+    )
+  );
+
+  const card = el("div", { class: "card settings-card" });
+
+  // Live identity preview
+  const previewName = el("div", { class: "settings-preview-name" });
+  const previewTag = el("div", { class: "settings-preview-tag" });
+  const previewContact = el("div", { class: "settings-preview-contact" });
   card.append(
     el(
       "div",
-      { class: "card-head" },
-      el("div", null, el("h3", null, "⚙️ Site Settings"), el("p", null, "Contact details, social links and identity."))
+      { class: "settings-preview" },
+      el("span", { class: "settings-preview-label" }, "Live preview — header, footer & contact"),
+      el("div", { class: "preview-chrome", "aria-hidden": "true" },
+        el("span", { class: "preview-dots" }, el("i"), el("i"), el("i")),
+        el("span", { class: "preview-url" }, "Live site · Header, footer and contact")),
+      previewName,
+      previewTag,
+      previewContact
     )
   );
 
-  const wrap = el("div", {});
-  const fields = [
-    ["name", "Site Name", "text"],
-    ["shortName", "Short Name", "text"],
-    ["orgName", "Organisation Name", "text"],
-    ["zone", "Zone", "text"],
-    ["tagline", "Tagline", "textarea"],
-    ["email", "Email", "text"],
-    ["phone", "Phone", "text"],
-    ["address", "Address", "textarea"],
-    ["whatsapp", "WhatsApp Link", "text"],
-    ["youtube", "YouTube Link", "text"],
-    ["mapsEmbed", "Maps Embed URL", "textarea"],
+  const tabs = el("div", { class: "settings-tabs", role: "tablist" });
+  const panels = el("div", { class: "settings-panels" });
+  const panelDefs = [
+    { id: "identity", label: "Identity", icon: "🏛️" },
+    { id: "contact", label: "Contact", icon: "📞" },
+    { id: "links", label: "Social links", icon: "🔗" },
+    { id: "nav", label: "Navigation", icon: "🧭" },
   ];
-  for (const [key, label, type] of fields) {
-    wrap.append(
-      el(
-        "div",
-        { class: "field" },
-        el("label", null, label),
-        type === "textarea"
-          ? el("textarea", { name: key, rows: 2 }, sc[key] ?? "")
-          : el("input", { type: "text", name: key, value: sc[key] ?? "" })
-      )
+  if (sessionMode) panelDefs.push({ id: "theme", label: "Theme", icon: "🎨" });
+
+  const tabButtons = {};
+  const panelEls = {};
+  const show = (id) => {
+    for (const [pid, btn] of Object.entries(tabButtons)) {
+      btn.classList.toggle("active", pid === id);
+      btn.setAttribute("aria-selected", pid === id ? "true" : "false");
+    }
+    for (const [pid, panel] of Object.entries(panelEls)) {
+      panel.style.display = pid === id ? "block" : "none";
+    }
+  };
+
+  for (const def of panelDefs) {
+    const btn = el(
+      "button",
+      { type: "button", class: "settings-tab", role: "tab", onclick: () => show(def.id) },
+      el("span", { "aria-hidden": "true" }, def.icon),
+      def.label
     );
+    tabButtons[def.id] = btn;
+    tabs.append(btn);
+    const panel = el("div", { class: "settings-panel", role: "tabpanel" });
+    panelEls[def.id] = panel;
+    panels.append(panel);
+  }
+  card.append(tabs, panels);
+
+  const textField = (key, label, opts = {}) => {
+    const field = fieldShell(label, `sc-${key}`, { wide: opts.wide });
+    const input = opts.textarea
+      ? el("textarea", {
+          id: `sc-${key}`,
+          name: key,
+          rows: opts.rows || 2,
+          placeholder: opts.placeholder || "",
+        }, sc[key] ?? "")
+      : el("input", {
+          id: `sc-${key}`,
+          name: key,
+          type: opts.type || "text",
+          value: sc[key] ?? "",
+          placeholder: opts.placeholder || "",
+        });
+    field.append(input);
+    if (opts.help) field.append(el("p", { class: "field-help" }, opts.help));
+    return field;
+  };
+
+  // --- Identity ---
+  const identityGrid = el("div", { class: "field-grid" });
+  identityGrid.append(
+    textField("name", "Site name", { placeholder: "Valasaravakkam Samithi" }),
+    textField("shortName", "Short name", { placeholder: "SSSSO" }),
+    textField("orgName", "Organisation name", { wide: true, placeholder: "Sri Sathya Sai Seva Organisation" }),
+    textField("zone", "Zone", { placeholder: "Chennai Metro West" }),
+    textField("tagline", "Tagline", { textarea: true, wide: true, rows: 2 })
+  );
+  panelEls.identity.append(identityGrid);
+
+  // --- Contact ---
+  const contactGrid = el("div", { class: "field-grid" });
+  contactGrid.append(
+    textField("email", "Email", { type: "email", placeholder: "samithi@example.org" }),
+    textField("phone", "Phone", { type: "tel", placeholder: "+91 …" }),
+    textField("address", "Address", { textarea: true, wide: true, rows: 2 }),
+    textField("whatsapp", "WhatsApp group link", {
+      type: "url",
+      wide: true,
+      help: "Used by the “Join us” button. Leave blank to hide it.",
+    }),
+    textField("youtube", "YouTube link", { type: "url", wide: true }),
+    textField("mapsEmbed", "Google Maps embed URL", {
+      textarea: true,
+      wide: true,
+      rows: 2,
+      help: "The map shown in the contact section.",
+    })
+  );
+  panelEls.contact.append(contactGrid);
+
+  // --- Repeatable lists ---
+  function listEditor(panel, kind, rows, template, fields) {
+    const box = el("div", { class: "repeat-list" });
+    const paint = () => {
+      box.innerHTML = "";
+      if (!rows.length) box.append(el("p", { class: "field-help" }, `No ${kind} yet.`));
+      rows.forEach((row, i) => {
+        const line = el("div", { class: "repeat-row" });
+        line.append(el("span", { class: "repeat-index" }, String(i + 1)));
+        for (const f of fields) {
+          line.append(
+            el("input", {
+              type: "text",
+              value: row[f.key] || "",
+              placeholder: f.placeholder,
+              class: f.wide ? "grow" : "",
+              oninput: (e) => {
+                row[f.key] = e.target.value;
+                markDirty();
+              },
+            })
+          );
+        }
+        line.append(
+          el(
+            "button",
+            {
+              type: "button",
+              class: "btn btn-danger btn-sm",
+              title: `Remove ${kind}`,
+              onclick: () => {
+                rows.splice(i, 1);
+                markDirty();
+                paint();
+              },
+            },
+            "✕"
+          )
+        );
+        box.append(line);
+      });
+      box.append(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn btn-ghost btn-sm",
+            onclick: () => {
+              rows.push(template());
+              markDirty();
+              paint();
+            },
+          },
+          `+ Add ${kind}`
+        )
+      );
+    };
+    paint();
+    panel.append(box);
   }
 
-  // social links
-  wrap.append(el("hr", { class: "separator" }));
-  wrap.append(el("h3", { style: { fontSize: "14px", marginBottom: "10px", fontWeight: "700" } }, "🔗 Social Links"));
-  const socialBox = el("div", {});
-  const social = Array.isArray(data.socialLinks) ? data.socialLinks : [];
-  social.forEach((link, i) => {
-    socialBox.append(
-      el(
-        "div",
-        { class: "sub-item" },
-        el("span", {}, `${i + 1}.`),
-        el("input", {
-          type: "text",
-          name: `social-label-${i}`,
-          value: link.label || "",
-          placeholder: "Label",
-          style: { maxWidth: "110px" },
-          oninput: () => markDirty(),
-        }),
-        el("input", {
-          type: "text",
-          name: `social-icon-${i}`,
-          value: link.icon || "",
-          placeholder: "Icon key",
-          style: { maxWidth: "130px" },
-          oninput: () => markDirty(),
-        }),
-        el("input", {
-          type: "text",
-          name: `social-href-${i}`,
-          value: link.href || "",
-          placeholder: "URL",
-          oninput: () => markDirty(),
-        }),
-        el(
-          "button",
-          {
-            class: "btn btn-danger btn-sm",
-            onclick: () => {
-              social.splice(i, 1);
-              markDirty();
-              renderSiteConfig(view);
-            },
-          },
-          "✕"
-        )
-      )
-    );
-  });
-  socialBox.append(
-    el(
-      "button",
-      {
-        class: "btn btn-ghost btn-sm",
-        style: { marginTop: "6px" },
-        onclick: () => {
-          social.push({ label: "", icon: "", href: "" });
-          markDirty();
-          renderSiteConfig(view);
-        },
-      },
-      "+ Add social link"
-    )
+  panelEls.links.append(
+    el("p", { class: "settings-help" }, "Icons use Bootstrap Icons names, e.g. bi-facebook, bi-youtube, bi-whatsapp.")
   );
-  wrap.append(socialBox);
-
-  // navigation links
-  wrap.append(el("hr", { class: "separator" }));
-  wrap.append(el("h3", { style: { fontSize: "14px", marginBottom: "10px", fontWeight: "700" } }, "🧭 Navigation Links"));
-  const navBox = el("div", {});
-  const nav = Array.isArray(data.navLinks) ? data.navLinks : [];
-  nav.forEach((link, i) => {
-    navBox.append(
-      el(
-        "div",
-        { class: "sub-item" },
-        el("span", {}, `${i + 1}.`),
-        el("input", {
-          type: "text",
-          name: `nav-label-${i}`,
-          value: link.label || "",
-          placeholder: "Label",
-          style: { maxWidth: "110px" },
-          oninput: () => markDirty(),
-        }),
-        el("input", {
-          type: "text",
-          name: `nav-href-${i}`,
-          value: link.href || "",
-          placeholder: "#section",
-          style: { maxWidth: "170px" },
-          oninput: () => markDirty(),
-        }),
-        el("input", {
-          type: "text",
-          name: `nav-icon-${i}`,
-          value: link.icon || "",
-          placeholder: "Icon key",
-          style: { maxWidth: "130px" },
-          oninput: () => markDirty(),
-        }),
-        el(
-          "button",
-          {
-            class: "btn btn-danger btn-sm",
-            onclick: () => {
-              nav.splice(i, 1);
-              markDirty();
-              renderSiteConfig(view);
-            },
-          },
-          "✕"
-        )
-      )
-    );
-  });
-  navBox.append(
-    el(
-      "button",
-      {
-        class: "btn btn-ghost btn-sm",
-        style: { marginTop: "6px" },
-        onclick: () => {
-          nav.push({ label: "", href: "", icon: "" });
-          markDirty();
-          renderSiteConfig(view);
-        },
-      },
-      "+ Add nav link"
-    )
+  listEditor(
+    panelEls.links,
+    "social link",
+    social,
+    () => ({ label: "", icon: "bi-link-45deg", href: "" }),
+    [
+      { key: "label", placeholder: "Label" },
+      { key: "icon", placeholder: "Icon key" },
+      { key: "href", placeholder: "https://…", wide: true },
+    ]
   );
-  wrap.append(navBox);
 
-  // Theme presets (multi-tenant SaaS, session mode only — the legacy dev
-  // server has no samithi row to store it in).
+  panelEls.nav.append(
+    el("p", { class: "settings-help" }, "These are the links in the site header. Use #section for a homepage anchor.")
+  );
+  listEditor(
+    panelEls.nav,
+    "nav link",
+    nav,
+    () => ({ label: "", href: "#hero", icon: "bi-link-45deg" }),
+    [
+      { key: "label", placeholder: "Label" },
+      { key: "href", placeholder: "#section", wide: true },
+      { key: "icon", placeholder: "Icon key" },
+    ]
+  );
+
+  // --- Theme (multi-tenant session mode only) ---
   if (sessionMode) {
     const THEMES = [
       { id: "theme-1", label: "Sai Blue", swatch: "linear-gradient(135deg,#1e64d8,#1a56bd)" },
@@ -1872,55 +2473,69 @@ function renderSiteConfig(view) {
       { id: "theme-4", label: "Maroon", swatch: "linear-gradient(135deg,#a31621,#7f1019)" },
       { id: "theme-5", label: "Ocean Teal", swatch: "linear-gradient(135deg,#0b6e6e,#085858)" },
     ];
-    wrap.append(el("hr", { class: "separator" }));
-    wrap.append(el("h3", { style: { fontSize: "14px", marginBottom: "10px", fontWeight: "700" } }, "🎨 Site Theme"));
-    const themeBox = el("div", { style: { display: "flex", gap: "10px", flexWrap: "wrap" } });
     let pickedTheme = (store.samithi && store.samithi.theme) || "theme-1";
+    const themeBox = el("div", { class: "theme-grid" });
     const paintTheme = () => {
       themeBox.innerHTML = "";
       for (const t of THEMES) {
-        const selected = pickedTheme === t.id;
         themeBox.append(
-          el("button", {
-            class: `btn ${selected ? "btn-primary" : "btn-ghost"} btn-sm`,
-            style: { display: "flex", alignItems: "center", gap: "8px" },
-            onclick: () => { pickedTheme = t.id; paintTheme(); markDirty(); },
-          },
-            el("span", { style: { width: "18px", height: "18px", borderRadius: "50%", background: t.swatch, display: "inline-block" } }),
-            t.label)
+          el(
+            "button",
+            {
+              type: "button",
+              class: `theme-card${pickedTheme === t.id ? " active" : ""}`,
+              onclick: () => {
+                pickedTheme = t.id;
+                paintTheme();
+              },
+            },
+            el("span", { class: "theme-swatch", style: { background: t.swatch } }),
+            el("span", null, t.label)
+          )
         );
       }
     };
     paintTheme();
-    const themeSave = el("button", {
-      class: "btn btn-primary btn-sm",
-      style: { marginTop: "10px" },
-      onclick: async () => {
-        pushSnapshot();
-        try {
-          const res = isOwner()
-            ? await api(`/samithis/${encodeURIComponent(activeSamithi)}`, { method: "PUT", body: JSON.stringify({ theme: pickedTheme }) })
-            : await api("/samithi", { method: "PUT", body: JSON.stringify({ theme: pickedTheme }) });
-          if (store.samithi) store.samithi.theme = res.theme || pickedTheme;
-          markDirty();
-          toast("✅ Theme applied — reload the website to see it");
-        } catch (err) {
-          toast(err.message, "err");
-        }
-      },
-    }, "Apply theme");
-    wrap.append(themeBox, themeSave);
+    panelEls.theme.append(
+      el("p", { class: "settings-help" }, "Choose the colour palette used on the public website."),
+      themeBox,
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-primary btn-sm",
+          style: { marginTop: "12px" },
+          onclick: async () => {
+            try {
+              const res = isOwner()
+                ? await api(`/samithis/${encodeURIComponent(activeSamithi)}`, {
+                    method: "PUT",
+                    body: JSON.stringify({ theme: pickedTheme }),
+                  })
+                : await api("/samithi", { method: "PUT", body: JSON.stringify({ theme: pickedTheme }) });
+              if (store.samithi) store.samithi.theme = res.theme || pickedTheme;
+              toast("✅ Theme applied — reload the website to see it");
+            } catch (err) {
+              toast(err.message, "err");
+            }
+          },
+        },
+        "Apply theme"
+      )
+    );
   }
 
-  card.append(wrap);
+  // --- Save ---
   card.append(
     el(
       "div",
       { class: "editor-actions" },
+      el("span", { class: "editor-hint" }, "Saved as a draft until you publish"),
       el("div", { class: "spacer" }),
       el(
         "button",
         {
+          type: "button",
           class: "btn btn-primary",
           onclick: () => {
             const sc2 = {};
@@ -1928,99 +2543,234 @@ function renderSiteConfig(view) {
               if (input.name.startsWith("social-") || input.name.startsWith("nav-")) return;
               sc2[input.name] = input.value;
             });
-            const social2 = [];
-            card.querySelectorAll("input[name^='social-']").forEach((input) => {
-              const [, field, idx] = input.name.split("-");
-              const i = Number(idx);
-              if (!social2[i]) social2[i] = {};
-              social2[i][field] = input.value;
-            });
-            const nav2 = [];
-            card.querySelectorAll("input[name^='nav-']").forEach((input) => {
-              const [, field, idx] = input.name.split("-");
-              const i = Number(idx);
-              if (!nav2[i]) nav2[i] = {};
-              nav2[i][field] = input.value;
-            });
             pushSnapshot();
             store.siteconfig = {
               siteConfig: sc2,
-              socialLinks: social2.filter((s) => s && (s.label || s.href)),
-              navLinks: nav2.filter((n) => n && (n.label || n.href)),
+              socialLinks: social.filter((s) => s && (s.label || s.href)),
+              navLinks: nav.filter((n) => n && (n.label || n.href)),
             };
             markDirty();
             render();
-            toast("✅ Site settings updated");
+            toast("✅ Site settings updated — publish to go live");
           },
         },
-        "💾 Save Site Settings"
+        "💾 Save settings"
       )
     )
   );
+
   view.append(card);
+
+  const paintPreview = () => {
+    const val = (k) => card.querySelector(`[name="${k}"]`)?.value?.trim() || "";
+    previewName.textContent = val("name") || "Site name";
+    previewTag.textContent = val("tagline") || "Tagline";
+    previewContact.textContent = [val("phone"), val("email")].filter(Boolean).join(" · ") || "Phone · Email";
+  };
+  card.addEventListener("input", paintPreview);
+  paintPreview();
+  show("identity");
 }
 
 /* ================================================================
    Field definitions & helpers
    ================================================================ */
 
-const FIELD_DEFS = {
+/* ================================================================
+   Content schema
+   ----------------------------------------------------------------
+   One description per collection drives the whole editor: labels,
+   grouping, input types, placeholders and help text. Adding a field
+   here is enough for it to appear in the right place.
+   ================================================================ */
+
+const ICON_OPTIONS = {
+  services: [
+    { value: "fa-om", label: "🕉️ Sacred chant" },
+    { value: "fa-drum", label: "🥁 Bhajans" },
+    { value: "fa-users", label: "👥 Group activity" },
+    { value: "fa-utensils", label: "🍲 Food seva" },
+    { value: "fa-bag-shopping", label: "🛍️ Grocery seva" },
+    { value: "fa-book-open", label: "📖 Study circle" },
+    { value: "fa-hand-holding-heart", label: "🤲 Service" },
+  ],
+  stats: [
+    { value: "bi-emoji-smile", label: "🙂 Members" },
+    { value: "bi-journal-richtext", label: "📖 Balvikas children" },
+    { value: "bi-house", label: "🏠 Centres" },
+    { value: "bi-people", label: "👥 Youth" },
+  ],
+};
+
+const SCHEMA = {
+  events: {
+    singular: "event",
+    intro: "Events appear on the homepage until they end, then hide themselves automatically.",
+    groups: [
+      { title: "Event details", fields: ["title", "description"] },
+      { title: "When", fields: ["startsAt", "endsAt", "date"] },
+      { title: "Where", fields: ["location", "address", "mapsUrl"] },
+      { title: "Contact", fields: ["contact"] },
+    ],
+    fields: {
+      title: { label: "Event title", placeholder: "e.g. Guru Purnima celebrations", required: true },
+      description: { label: "Description", type: "textarea", rows: 4, placeholder: "What happens at this event?" },
+      startsAt: { label: "Starts", type: "datetime-local", help: "When the event begins." },
+      endsAt: { label: "Ends", type: "datetime-local", help: "The event hides after this time. For a multi-day programme set the last day here — the site shows the full start–end range. If left blank it hides at the start time." },
+      date: { label: "Date label (optional)", placeholder: "Sat 5 Jul, 7:00 AM", help: "Overrides the date shown on the site. Leave blank to format it from “Starts”." },
+      location: { label: "Venue", placeholder: "e.g. Valasaravakkam Samithi" },
+      address: { label: "Address", type: "textarea", rows: 2, placeholder: "Street, area, city" },
+      mapsUrl: { label: "Google Maps link", type: "url", placeholder: "https://maps.app.goo.gl/…" },
+      contact: { label: "Contact", placeholder: "Phone or email for enquiries" },
+    },
+  },
   services: {
-    icon: { options: ["fa-om", "fa-drum", "fa-users", "fa-utensils", "fa-bag-shopping", "fa-book-open", "fa-hand-holding-heart"] },
-    title: { type: "text" },
-    description: { type: "textarea" },
+    singular: "service",
+    intro: "Weekly services appear as cards on the homepage and feed the This Week list.",
+    groups: [
+      { title: "Service details", fields: ["icon", "title", "description"] },
+      {
+        title: "Recurring schedule (This Week)",
+        fields: ["schedule.kind", "schedule.weekday", "schedule.nth", "schedule.day", "schedule.time", "schedule.venue"],
+        note: "Only the fields your repeat pattern needs are used: weekday for weekly / nth / last, occurrence for nth, day-of-month for monthly.",
+      },
+    ],
+    fields: {
+      icon: { label: "Icon", type: "select", options: ICON_OPTIONS.services, help: "The symbol shown on the card." },
+      title: { label: "Service name", placeholder: "e.g. Bhajans", required: true },
+      description: { label: "Description", type: "textarea", rows: 5, placeholder: "What happens, when and where?" },
+      "schedule.kind": {
+        label: "Repeats",
+        type: "select",
+        options: [
+          { value: "weekly", label: "Every week" },
+          { value: "nth-weekday", label: "Nth weekday of the month" },
+          { value: "last-weekday", label: "Last weekday of the month" },
+          { value: "monthly-day", label: "Day of the month" },
+        ],
+      },
+      "schedule.weekday": {
+        label: "Weekday",
+        type: "select",
+        coerce: "number",
+        options: [
+          { value: "", label: "Not set" },
+          { value: 0, label: "Sunday" },
+          { value: 1, label: "Monday" },
+          { value: 2, label: "Tuesday" },
+          { value: 3, label: "Wednesday" },
+          { value: 4, label: "Thursday" },
+          { value: 5, label: "Friday" },
+          { value: 6, label: "Saturday" },
+        ],
+        help: "Used by weekly, nth-weekday and last-weekday.",
+      },
+      "schedule.nth": { label: "Which occurrence", type: "number", min: 1, max: 5, help: "e.g. 3 = third Saturday. Used by nth-weekday." },
+      "schedule.day": { label: "Day of month", type: "number", min: 1, max: 31, help: "Used by monthly-day." },
+      "schedule.time": { label: "Time", placeholder: "e.g. 5:30 – 7:00 PM" },
+      "schedule.venue": { label: "Venue", placeholder: "e.g. Samithi, Alwartirunagar" },
+    },
   },
   coordinators: {
-    name: { type: "text" },
-    role: { type: "text" },
-    image: { type: "text" },
-    description: { type: "textarea" },
-  },
-  events: {
-    title: { type: "text" },
-    date: { type: "text" },
-    location: { type: "text" },
-    mapsUrl: { type: "text" },
-    description: { type: "textarea" },
-  },
-  stats: {
-    icon: { options: ["bi-emoji-smile", "bi-journal-richtext", "bi-house", "bi-people"] },
-    value: { type: "number" },
-    label: { type: "text" },
-    suffix: { type: "text" },
-  },
-  activities: {
-    name: { type: "text" },
-    value: { type: "number" },
+    singular: "coordinator",
+    intro: "Coordinators are the seva council shown on the homepage.",
+    groups: [
+      { title: "Person", fields: ["name", "role", "image"] },
+      { title: "About", fields: ["description"] },
+    ],
+    fields: {
+      name: { label: "Full name", placeholder: "e.g. Anand N S", required: true },
+      role: { label: "Role", placeholder: "e.g. Convenor" },
+      image: { label: "Photo", type: "image", help: "Optional. A square photo works best." },
+      description: { label: "Responsibilities", type: "textarea", rows: 5 },
+    },
   },
   gallery: {
-    slug: { type: "text" },
-    label: { type: "text" },
-    icon: { type: "text" },
-    description: { type: "textarea" },
+    singular: "gallery folder",
+    intro: "Folders group photos on the gallery pages.",
+    groups: [],
+    fields: {},
   },
   homegallery: {
-    src: { type: "text" },
-    title: { type: "text" },
-    description: { type: "text" },
-  },
-  members: {
-    name: { type: "text" },
-    role: { type: "text" },
-    phone: { type: "text" },
-    email: { type: "text" },
-    notes: { type: "textarea" },
-  },
-  balvikas: {
-    name: { type: "text" },
-    group: { type: "text" },
-    age: { type: "number" },
-    parent: { type: "text" },
-    notes: { type: "textarea" },
+    singular: "memory",
+    intro: "These photos appear in the Memories strip on the homepage.",
+    groups: [
+      { title: "Photo", fields: ["src"] },
+      { title: "Caption", fields: ["title", "description"] },
+    ],
+    fields: {
+      src: { label: "Photo", type: "image", required: true },
+      title: { label: "Title", placeholder: "e.g. Summer Camp" },
+      description: { label: "Caption", placeholder: "A short description", type: "text" },
+    },
   },
   about: {
-    heading: { type: "text" },
-    items: { type: "json" },
+    singular: "about section",
+    intro: "The About section explains the Samithi's core activities.",
+    groups: [{ title: "Section", fields: ["heading", "items"] }],
+    fields: {
+      heading: { label: "Heading", placeholder: "e.g. Core Activities of the Samithi" },
+      items: { label: "Activity points", type: "items", help: "Each point has a bold lead-in and a short explanation." },
+    },
+  },
+  content: {
+    singular: "text override",
+    intro: "Override a heading, paragraph or button label shown on the public site. Leave the value blank to fall back to the built-in text.",
+    groups: [{ title: "Text", fields: ["key", "value"] }],
+    fields: {
+      key: { label: "Content key", placeholder: "e.g. home.hero.summary", help: "The dotted id of the text, listed in the site's content defaults." },
+      value: { label: "Text", type: "textarea", rows: 4, placeholder: "The text shown on the site" },
+    },
+  },
+  stats: {
+    singular: "counter",
+    intro: "The four counters under the hero image.",
+    groups: [{ title: "Counter", fields: ["icon", "value", "label", "suffix"] }],
+    fields: {
+      icon: { label: "Icon", type: "select", options: ICON_OPTIONS.stats },
+      value: { label: "Number", type: "number", placeholder: "132" },
+      label: { label: "Label", placeholder: "e.g. Total Members", required: true },
+      suffix: { label: "Sub-label", placeholder: "e.g. in our Samithi" },
+    },
+  },
+  activities: {
+    singular: "activity level",
+    intro: "Percentage bars. The whole section hides itself when this list is empty.",
+    groups: [{ title: "Activity", fields: ["name", "value"] }],
+    fields: {
+      name: { label: "Activity", placeholder: "e.g. Bhajans" },
+      value: { label: "Percentage", type: "number", min: 0, max: 100, help: "A number from 0 to 100." },
+    },
+  },
+  members: {
+    singular: "member",
+    intro: "Private member records. Never shown on the public website.",
+    groups: [
+      { title: "Member", fields: ["name", "role", "phone", "email"] },
+      { title: "Notes", fields: ["notes"] },
+    ],
+    fields: {
+      name: { label: "Full name", required: true },
+      role: { label: "Role" },
+      phone: { label: "Phone", type: "tel" },
+      email: { label: "Email", type: "email" },
+      notes: { label: "Notes", type: "textarea", rows: 3 },
+    },
+  },
+  balvikas: {
+    singular: "child",
+    intro: "Private Balvikas records. Never shown on the public website.",
+    groups: [
+      { title: "Child", fields: ["name", "group", "age", "parent"] },
+      { title: "Notes", fields: ["notes"] },
+    ],
+    fields: {
+      name: { label: "Child's name", required: true },
+      group: { label: "Group", placeholder: "e.g. Group 2" },
+      age: { label: "Age", type: "number", min: 0, max: 18 },
+      parent: { label: "Parent / guardian" },
+      notes: { label: "Notes", type: "textarea", rows: 3 },
+    },
   },
 };
 
@@ -2056,93 +2806,118 @@ function uploadUrl() {
   return { url: API + "/upload" + q, samithi: target };
 }
 
-function uploadField(key, item) {
-  const box = el("div", { class: "field" });
-  const label = el("label", null, `${humanize(key)} (upload)`);
-  const fileInput = el("input", {
-    type: "file",
-    accept: "image/*",
-    onchange: async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const body = await file.arrayBuffer();
-      try {
-        const target = uploadUrl();
-        if (!target) return;
-        const res = await fetch(target.url, {
-          method: "POST",
-          headers: authHeaders({
-            "Content-Type": "application/octet-stream",
-            "X-Filename": file.name,
-            "X-Samithi-Id": target.samithi,
-          }),
-          body,
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || "upload failed");
-        item[key] = json.url;
-        renderPreview();
-        markDirty();
-        toast("✅ Image uploaded");
-      } catch (err) {
-        toast(err.message, "err");
-      }
-    },
-  });
-  const preview = el("div", { class: "image-preview" });
-  const renderPreview = () => {
-    preview.innerHTML = "";
-    if (item[key]) {
-      preview.append(el("img", { src: item[key], alt: "", onerror: "this.style.display='none'" }));
-      const path = el("span", { class: "path" }, item[key]);
-      path.append(
-        el(
-          "button",
-          {
-            class: "btn btn-ghost btn-sm",
-            style: { marginLeft: "8px" },
-            onclick: () => {
-              item[key] = "";
-              renderPreview();
-              markDirty();
-            },
-          },
-          "Clear"
-        )
-      );
-      preview.append(path);
-    }
-  };
-  renderPreview();
-  box.append(label, fileInput, preview);
-  return box;
-}
+/* ---------- Upload helper ---------- */
 
+/** Upload one image file to the admin API and return its public URL. */
+async function uploadImageFile(file) {
+  const target = uploadUrl();
+  if (!target) throw new Error("Upload target is not available");
+  const res = await fetch(target.url, {
+    method: "POST",
+    headers: authHeaders({
+      "Content-Type": "application/octet-stream",
+      "X-Filename": file.name,
+      "X-Samithi-Id": target.samithi,
+    }),
+    body: await file.arrayBuffer(),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || "Upload failed");
+  return json.url;
+}
 /* ---------- Overlay ---------- */
 
-function openOverlay(title, contentFn) {
+/**
+ * Modal shell used by every editor.
+ *
+ * contentFn(overlay) may return:
+ *   - [body, actions]                    (legacy two-column-free editor)
+ *   - { body, aside, actions }           (wide editor with a preview aside)
+ */
+function openOverlay(title, contentFn, options = {}) {
   const overlay = el("div", {
     class: "overlay",
-    onclick: (e) => {
-      if (e.target === overlay) overlay.remove();
-    },
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-label": title,
   });
-  const editor = el(
+
+  const editor = el("div", { class: `editor${options.wide ? " editor-wide" : ""}` });
+
+  const onKey = (e) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      overlay.remove();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      const primary = editor.querySelector(".editor-actions .btn-primary");
+      if (primary) {
+        e.preventDefault();
+        primary.click();
+      }
+    }
+  };
+
+  // Removing the overlay must always drop the global key listener too.
+  const nativeRemove = overlay.remove.bind(overlay);
+  overlay.remove = () => {
+    document.removeEventListener("keydown", onKey);
+    nativeRemove();
+  };
+
+  const heading = el(
     "div",
-    { class: "editor" },
+    { class: "editor-heading" },
+    el("span", { class: "editor-eyebrow" }, "Editor"),
+    el("h3", null, title),
+    options.subtitle ? el("p", { class: "editor-subtitle" }, options.subtitle) : null
+  );
+
+  editor.append(
     el(
       "div",
       { class: "editor-head" },
-      el("h3", null, title),
-      el("button", { class: "btn btn-ghost btn-sm", onclick: () => overlay.remove() }, "✕")
+      options.icon ? el("span", { class: "editor-icon", "aria-hidden": "true" }, options.icon) : null,
+      heading,
+      el("button", { class: "btn btn-ghost btn-icon", "aria-label": "Close", onclick: () => overlay.remove() }, "✕")
+    ),
+    el(
+      "div",
+      { class: "editor-steps", "aria-hidden": "true" },
+      el("span", { class: "editor-step is-now" }, el("b", null, "1"), " Edit details"),
+      el("span", { class: "editor-step-arrow" }, "→"),
+      el("span", { class: "editor-step" }, el("b", null, "2"), " Check the preview"),
+      el("span", { class: "editor-step-arrow" }, "→"),
+      el("span", { class: "editor-step" }, el("b", null, "3"), " Save, then publish")
     )
   );
-  const body = el("div", {});
+
   const result = contentFn(overlay);
-  for (const node of result) body.append(node);
+  const parts = Array.isArray(result)
+    ? { body: result[0], aside: null, actions: result[1] }
+    : result || {};
+
+  const body = el("div", { class: `editor-body${parts.aside ? " editor-split" : ""}` });
+  if (parts.aside) {
+    body.append(el("div", { class: "editor-main" }, parts.body));
+    body.append(el("aside", { class: "editor-aside" }, parts.aside));
+  } else if (parts.body) {
+    body.append(parts.body);
+  }
+
   editor.append(body);
+  if (parts.actions) editor.append(parts.actions);
   overlay.append(editor);
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) overlay.remove();
+  });
+
+  document.addEventListener("keydown", onKey);
   document.body.append(overlay);
+
+  const first = editor.querySelector("input:not([type=hidden]), textarea, select");
+  if (first) setTimeout(() => first.focus(), 50);
+  return overlay;
 }
 
 /* ================================================================
@@ -2410,9 +3185,11 @@ async function doLogout() {
 
 async function saveAll() {
   const btn = $("#save-all");
+  const btnLabel = btn ? btn.querySelector(".save-label") : null;
   if (btn) {
     btn.disabled = true;
-    btn.textContent = "Saving...";
+    if (btnLabel) btnLabel.textContent = "Saving…";
+    else btn.textContent = "Saving…";
   }
   const failed = [];
   try {
@@ -2424,7 +3201,7 @@ async function saveAll() {
         api(`/content/${collection}`, { method: "PUT", body: JSON.stringify(body) })
           .catch((err) => failed.push(`${label}: ${err.message}`))
       );
-      for (const name of ["events", "services", "coordinators", "stats", "activities", "homegallery"]) {
+      for (const name of ["events", "services", "coordinators", "stats", "activities", "homegallery", "content"]) {
         if (Array.isArray(store[name])) put(name, { items: store[name] }, name);
       }
       if (Array.isArray(store.gallery)) put("gallery", { categories: store.gallery }, "gallery");
@@ -2433,6 +3210,7 @@ async function saveAll() {
         put("siteconfig", {
           siteConfig: store.siteconfig.siteConfig || {},
           socialLinks: store.siteconfig.socialLinks || [],
+          navLinks: store.siteconfig.navLinks || [],
         }, "site settings");
       }
       await Promise.all(jobs);
@@ -2460,7 +3238,8 @@ async function saveAll() {
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.textContent = "💾 Save All";
+      if (btnLabel) btnLabel.textContent = "Save changes";
+      else btn.textContent = "💾 Save changes";
     }
   }
 }
@@ -2487,6 +3266,64 @@ $("#sidebar-backdrop").addEventListener("click", () => {
   $("#sidebar-backdrop").classList.remove("visible");
 });
 $("#save-all").addEventListener("click", saveAll);
+
+// The publish bar appears whenever there are unsaved edits, so the
+// draft → publish step is always visible wherever you are in the admin.
+const publishSave = $("#publish-save");
+if (publishSave) publishSave.addEventListener("click", saveAll);
+const publishDiscard = $("#publish-discard");
+if (publishDiscard) {
+  publishDiscard.addEventListener("click", async () => {
+    if (!dirty) return;
+    if (!confirm("Discard all unsaved changes and reload the live content?")) return;
+    try {
+      await loadAll();
+      setPublishBar(false);
+      clearDirty("");
+      toast("↻ Changes discarded — live content reloaded");
+    } catch (e) {
+      toast("Reload failed: " + e.message, "err");
+    }
+  });
+}
+
+// Ctrl/Cmd+S saves everything (the browser's "Save page" is never useful here).
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "s") {
+    if (!authed) return;
+    e.preventDefault();
+    saveAll();
+  }
+});
+
+// Re-pull the live content (useful when another convenor edited it, or when
+// the admin was opened against a different API origin).
+$("#reload-live").addEventListener("click", async () => {
+  if (dirty && !confirm("Reload live content and discard unsaved changes?")) return;
+  const btn = $("#reload-live");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "…";
+  }
+  try {
+    dirty = false;
+    setPublishBar(false);
+    const s = $("#save-state");
+    if (s) {
+      s.textContent = "";
+      s.className = "save-state";
+    }
+    await loadAll();
+    toast("✅ Live content reloaded");
+  } catch (e) {
+    toast("Reload failed: " + e.message, "err");
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "↻";
+    }
+  }
+});
 // Open the live site. When the admin is served standalone on its own port
 // (dev: :3001) "/" is the admin itself, so jump to the site on :3000.
 // In production the admin sits behind the site's /admin proxy where "/"
@@ -2544,6 +3381,10 @@ $("#theme-toggle").addEventListener("click", () => {
   const current = document.documentElement.getAttribute("data-theme") || "light";
   applyTheme(current === "dark" ? "light" : "dark");
 });
+
+// Topbar search trigger — same command palette as Ctrl+K.
+const paletteBtn = $("#palette-btn");
+if (paletteBtn) paletteBtn.addEventListener("click", () => openCommandPalette());
 
 /* ================================================================
    Activity Log
@@ -2882,6 +3723,8 @@ const VALIDATION_RULES = {
   gallery: { slug: { required: true, message: "Slug is required" }, label: { required: true, message: "Label is required" } },
   members: { name: { required: true, message: "Name is required" } },
   stats: { label: { required: true, message: "Label is required" } },
+  homegallery: { src: { required: true, message: "Choose or upload a photo" } },
+  content: { key: { required: true, message: "Content key is required" } },
 };
 
 /* ================================================================

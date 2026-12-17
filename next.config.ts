@@ -86,15 +86,9 @@ const securityHeaders = [
     key: "Cross-Origin-Opener-Policy",
     value: "same-origin",
   },
-  {
-    key: "Cross-Origin-Embedder-Policy",
-    // `credentialless` instead of `require-corp`: Google Maps / YouTube embeds
-    // send CORP: same-origin, which `require-corp` blocks outright
-    // (ERR_BLOCKED_BY_RESPONSE — the contact map never rendered).
-    // `credentialless` keeps the isolation (no credentials flow into embedded
-    // frames) while letting those embeds load. Browsers without support ignore it.
-    value: "credentialless",
-  },
+  // No Cross-Origin-Embedder-Policy: `credentialless` makes Chrome block the
+  // Google Maps iframe (ERR_BLOCKED_BY_RESPONSE), and the site does not need
+  // cross-origin isolation (SharedArrayBuffer etc.).
   {
     key: "Cross-Origin-Resource-Policy",
     value: "same-origin",

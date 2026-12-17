@@ -3,117 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Samithi Admin — Dashboard</title>
+  <title>Samithi Admin — Content Studio</title>
   <link rel="icon" type="image/png" href="/_ui/img/sssso-emblem-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Bump ?v= after any change to styles.css / app.js so browsers can never
-       run a stale cached copy of the admin (a stale app.js once blanked the
-       whole dashboard). Server also sends Cache-Control: no-store. -->
-  <link rel="stylesheet" href="/_ui/styles.css?v=20260905d" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/_ui/styles.css?v=20261217d" />
 </head>
 <body>
-  <div class="layout">
+  <a class="skip-link" href="#view">Skip to content</a>
+  <div class="layout app-shell">
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
-    <aside class="sidebar" id="sidebar">
+
+    <!-- ── Chapter spine ─────────────────────────────────────────────── -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
       <div class="brand">
-        <div class="brand-icon">ॐ</div>
-        <div>
+        <img class="brand-logo" src="/_ui/img/sssso-emblem-192.png" alt="Sri Sathya Sai Seva Organisations emblem" width="52" height="52" />
+        <div class="brand-text">
+          <p class="brand-eyebrow">Seva Organisation</p>
           <h1>Samithi Admin</h1>
-          <p>Content Management</p>
+          <p class="brand-sub">Valasaravakkam · Content studio</p>
         </div>
       </div>
-      <nav id="nav"></nav>
+
+      <div class="sidebar-workflow" aria-label="How publishing works">
+        <p class="sidebar-workflow-title">How publishing works</p>
+        <ol>
+          <li><b>1</b><span>Pick a section</span></li>
+          <li><b>2</b><span>Edit &amp; preview</span></li>
+          <li><b>3</b><span>Save &amp; publish</span></li>
+        </ol>
+      </div>
+
+      <nav id="nav" aria-label="Sections"></nav>
+
       <div class="sidebar-foot">
-        <button id="open-site" class="btn btn-ghost sidebar-view-btn">
-          <span>↗</span> View Live Site
+        <div class="live-source" id="live-source" title="Content is loaded from the live store used by the website">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="live-source-label" id="live-source-label">Live content</span>
+          <button id="reload-live" class="live-reload" title="Reload the live content" aria-label="Reload live content" type="button">↻</button>
+        </div>
+        <button id="open-site" class="btn btn-ghost sidebar-view-btn" type="button">
+          <span aria-hidden="true">↗</span> View Live Site
+        </button>
+        <button id="activity-toggle" class="btn btn-ghost sidebar-view-btn" type="button">
+          <span aria-hidden="true">◉</span> Activity log
+          <span class="badge-dot" id="activity-dot"></span>
+        </button>
+        <button id="version-toggle" class="btn btn-ghost sidebar-view-btn" type="button">
+          <span aria-hidden="true">◷</span> Version history
+          <span class="badge-dot" id="version-dot"></span>
         </button>
         <div class="sidebar-shortcut-hint">
-          <kbd>Ctrl</kbd>+<kbd>K</kbd> Quick search
+          <span><kbd>Ctrl</kbd>+<kbd>K</kbd> Search</span>
+          <span><kbd>Ctrl</kbd>+<kbd>S</kbd> Publish</span>
         </div>
       </div>
     </aside>
-    <main class="content">
-      <header class="topbar">
-        <button id="menu-btn" class="btn btn-ghost btn-icon" aria-label="Toggle menu">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
-        </button>
-        <div class="topbar-breadcrumb" id="breadcrumb">
-          <span class="breadcrumb-home">Dashboard</span>
+
+    <!-- ── Workspace ─────────────────────────────────────────────────── -->
+    <main class="content" id="main-content">
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <button id="menu-btn" class="btn btn-ghost btn-icon" aria-label="Toggle menu" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div class="topbar-breadcrumb" id="breadcrumb">
+            <span class="breadcrumb-home">Dashboard</span>
+          </div>
         </div>
+
+        <button id="palette-btn" class="palette-trigger" type="button" aria-label="Search sections and actions">
+          <span aria-hidden="true">⌕</span>
+          <span class="palette-trigger-text">Search sections, actions…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
         <div class="topbar-right">
-          <div class="undo-redo-group">
-            <button id="undo-btn" class="btn btn-ghost btn-icon undo-redo-btn" disabled title="Undo (Ctrl+Z)">↩</button>
-            <button id="redo-btn" class="btn btn-ghost btn-icon undo-redo-btn" disabled title="Redo (Ctrl+Shift+Z)">↪</button>
+          <div class="undo-redo-group" role="group" aria-label="History">
+            <button id="undo-btn" class="btn btn-ghost btn-icon undo-redo-btn" disabled title="Undo (Ctrl+Z)" type="button">↩</button>
+            <button id="redo-btn" class="btn btn-ghost btn-icon undo-redo-btn" disabled title="Redo (Ctrl+Shift+Z)" type="button">↪</button>
           </div>
           <div class="theme-toggle">
-            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark mode">
+            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark mode" type="button">
               <span class="theme-toggle-thumb">
-                <span class="theme-icon-light">☀️</span>
-                <span class="theme-icon-dark">🌙</span>
+                <span class="theme-icon-light">☀</span>
+                <span class="theme-icon-dark">☾</span>
               </span>
             </button>
           </div>
-          <div class="topbar-divider"></div>
           <div class="quick-add-wrap">
-            <button id="quick-add-btn" class="btn btn-primary btn-quick-add" aria-label="Quick add">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="size-4"><path d="M12 5v14M5 12h14"/></svg>
+            <button id="quick-add-btn" class="btn btn-primary btn-quick-add" aria-label="Quick add" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" class="size-4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               <span class="quick-add-label">Add New</span>
             </button>
             <div class="quick-add-dropdown" id="quick-add-dropdown"></div>
           </div>
           <span id="save-state" class="save-state"></span>
-          <button id="save-all" class="btn btn-primary btn-save">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-4"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
-            <span class="save-label">Save All</span>
+          <button id="save-all" class="btn btn-primary btn-save" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-4" aria-hidden="true"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+            <span class="save-label">Save changes</span>
           </button>
         </div>
       </header>
-      <div id="view"></div>
+
+      <div class="content-container">
+        <div id="view" role="main"></div>
+      </div>
     </main>
   </div>
 
-  <!-- Command Palette -->
+  <!-- Appears whenever there are unsaved edits -->
+  <div id="publish-bar" class="publish-bar" role="status" aria-live="polite" hidden>
+    <span class="publish-bar-pulse" aria-hidden="true"></span>
+    <div class="publish-bar-text">
+      <strong>Ready to publish?</strong>
+      <span>Your edits are drafts — publish to put them on the live website.</span>
+    </div>
+    <div class="publish-bar-actions">
+      <button id="publish-discard" class="btn btn-ghost btn-sm" type="button">Discard draft</button>
+      <button id="publish-save" class="btn btn-primary btn-sm" type="button">Save &amp; publish</button>
+    </div>
+  </div>
+
   <div id="cmd-overlay" class="cmd-overlay" style="display:none"></div>
 
-  <!-- Activity Log -->
-  <button id="activity-toggle" class="activity-log-toggle" aria-label="Activity log">
-    📋
-    <span class="badge-dot" id="activity-dot"></span>
-  </button>
   <div id="activity-panel" class="activity-panel">
     <div class="activity-panel-head">
-      <span>📋 Recent Changes</span>
-      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('activity-panel').classList.remove('open')">✕</button>
+      <span>Recent changes</span>
+      <button class="btn btn-ghost btn-sm" type="button" onclick="document.getElementById('activity-panel').classList.remove('open')">✕</button>
     </div>
     <div class="activity-panel-body" id="activity-body">
       <div class="activity-empty">No changes yet</div>
     </div>
   </div>
 
-  <!-- Version History -->
-  <button id="version-toggle" class="version-toggle" aria-label="Version history">
-    🕐
-    <span class="badge-dot" id="version-dot"></span>
-  </button>
   <div id="version-panel" class="version-panel">
     <div class="version-panel-head">
-      <span>🕐 Version History</span>
+      <span>Version history</span>
       <div style="display:flex;gap:6px;">
-        <button id="create-backup-btn" class="btn btn-ghost btn-sm">💾 Backup</button>
-        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('version-panel').classList.remove('open')">✕</button>
+        <button id="create-backup-btn" class="btn btn-ghost btn-sm" type="button">Create backup</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="document.getElementById('version-panel').classList.remove('open')">✕</button>
       </div>
     </div>
     <div class="version-panel-tabs">
-      <button class="version-tab active" data-tab="auto">Auto-saves</button>
-      <button class="version-tab" data-tab="backups">Named Backups</button>
+      <button class="version-tab active" data-tab="auto" type="button">Auto-saves</button>
+      <button class="version-tab" data-tab="backups" type="button">Named Backups</button>
     </div>
     <div class="version-panel-body" id="version-body">
       <div class="activity-empty">No versions yet</div>
     </div>
   </div>
 
-  <script src="/_ui/app.js?v=20260905d"></script>
+  <script src="/_ui/app.js?v=20261217d"></script>
 </body>
 </html>
