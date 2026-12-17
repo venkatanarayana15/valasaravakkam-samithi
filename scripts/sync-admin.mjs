@@ -20,7 +20,8 @@ fs.rmSync(DEST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DEST, "img"), { recursive: true });
 
 for (const file of ["app.js", "styles.css"]) {
-  fs.copyFileSync(path.join(SRC, file), path.join(DEST, file));
+  const text = fs.readFileSync(path.join(SRC, file), "utf8").replaceAll("/_ui/", "./");
+  fs.writeFileSync(path.join(DEST, file), text);
 }
 fs.copyFileSync(
   path.join(SRC, "img", "sssso-emblem-192.png"),
