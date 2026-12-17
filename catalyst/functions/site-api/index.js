@@ -149,6 +149,19 @@ async function readAllRows(ds, tableName) {
   return all;
 }
 
+// Services store their recurrence as flat columns (schedule_*); the site
+// expects one `schedule` object.
+function pickSchedule(row) {
+  const s = {};
+  if (row.schedule_kind) s.kind = row.schedule_kind;
+  if (row.schedule_weekday !== undefined && row.schedule_weekday !== null) s.weekday = row.schedule_weekday;
+  if (row.schedule_nth !== undefined && row.schedule_nth !== null) s.nth = row.schedule_nth;
+  if (row.schedule_monthday !== undefined && row.schedule_monthday !== null) s.day = row.schedule_monthday;
+  if (row.schedule_time) s.time = row.schedule_time;
+  if (row.schedule_venue) s.venue = row.schedule_venue;
+  return Object.keys(s).length ? s : undefined;
+}
+
 async function handleGetSite(adminApp, res, slug, cache) {
   const ds = adminApp.datastore();
   const [samithiRows, configRows, links, stats, activities, events, services, coordinators, cats, images, homeGallery, about, contentRows] =
@@ -221,8 +234,15 @@ async function handleGetSite(adminApp, res, slug, cache) {
     },
     stats: owned(stats).map((s) => pick(s, ['icon', 'value', 'label', 'suffix'])),
     activities: owned(activities).map((a) => pick(a, ['name', 'value'])),
-    events: owned(events).map((e) => pick(e, ['title', 'description', 'location', 'mapsUrl', 'image'])),
-    services: owned(services).map((s) => pick(s, ['icon', 'title', 'description'])),
+    events: owned(events).map((e) => ({
+      ...pick(e, ['title', 'description', 'location', 'mapsUrl', 'image', 'startsAt', 'endsAt']),
+      ...(e.date_label ? { date: e.date_label } : {}),
+    })),
+    services: owned(services).map((s) => {
+      const base = pick(s, ['icon', 'title', 'description']);
+      const schedule = pickSchedule(s);
+      return schedule ? { ...base, schedule } : base;
+    }),
     coordinators: owned(coordinators).map((c) => pick(c, ['name', 'role', 'image', 'description'])),
     gallery: ownedCats.map((c) => ({
       ...pick(c, ['slug', 'label', 'icon', 'description']),
@@ -739,7 +759,7 @@ const CONTENT_TABLES = new Set([
 // Per-collection field allowlists for writes. Unknown keys are dropped;
 // ROWID/CREATORID/MODIFIEDTIME can never be set by callers.
 const WRITE_FIELDS = {
-  events: ['title', 'description', 'location', 'mapsUrl', 'image', 'date'],
+  events: ['title', 'description', 'location', 'mapsUrl', 'image', 'date', 'startsAt', 'endsAt'],
   services: ['icon', 'title', 'description'],
   coordinators: ['name', 'role', 'image', 'description'],
   stats: ['icon', 'value', 'label', 'suffix'],
@@ -751,6 +771,7 @@ const WRITE_FIELDS = {
 
 const WRITE_COLUMN_NAMES = {
   content: { key: 'content_key', value: 'content_value' },
+  events: { date: 'date_label' },
 };
 
 function sanitizeItem(collection, item) {
@@ -762,6 +783,16 @@ function sanitizeItem(collection, item) {
   for (const k of fields) {
     if (item[k] === undefined || item[k] === null) continue;
     out[columnNames[k] || k] = typeof item[k] === 'number' ? item[k] : String(item[k]).slice(0, 4000);
+  }
+  if (collection === 'services' && item.schedule && typeof item.schedule === 'object' && !Array.isArray(item.schedule)) {
+    const s = item.schedule;
+    if (s.kind !== undefined) out.schedule_kind = String(s.kind).slice(0, 64);
+    for (const [key, column] of [['weekday', 'schedule_weekday'], ['nth', 'schedule_nth'], ['day', 'schedule_monthday']]) {
+      const n = Number(s[key]);
+      if (s[key] !== undefined && s[key] !== null && s[key] !== '' && Number.isFinite(n)) out[column] = n;
+    }
+    if (s.time !== undefined) out.schedule_time = String(s.time).slice(0, 255);
+    if (s.venue !== undefined) out.schedule_venue = String(s.venue).slice(0, 255);
   }
   return out;
 }
