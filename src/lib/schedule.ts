@@ -15,20 +15,33 @@ function ordinal(n: number): string {
   return `${n}${suffix}`;
 }
 
+/**
+ * Data Store integer columns can arrive as strings ("6"): normalize before
+ * comparing, otherwise strict equality against Date#getDay() never matches.
+ */
+function toNumber(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
+
 /** Human label for a service's recurrence, e.g. "Every Saturday". */
 export function scheduleDayLabel(schedule?: ServiceSchedule): string {
   if (!schedule) return "[CONFIRM day]";
+  const weekday = toNumber(schedule.weekday);
+  const nth = toNumber(schedule.nth);
+  const day = toNumber(schedule.day);
   switch (schedule.kind) {
     case "weekly":
-      return schedule.weekday != null ? `Every ${WEEKDAYS[schedule.weekday]}` : "[CONFIRM day]";
+      return weekday != null ? `Every ${WEEKDAYS[weekday]}` : "[CONFIRM day]";
     case "nth-weekday":
-      return schedule.weekday != null && schedule.nth
-        ? `${ordinal(schedule.nth)} ${WEEKDAYS[schedule.weekday]}`
+      return weekday != null && nth
+        ? `${ordinal(nth)} ${WEEKDAYS[weekday]}`
         : "[CONFIRM day]";
     case "monthly-day":
-      return schedule.day ? `${ordinal(schedule.day)} of every month` : "[CONFIRM day]";
+      return day ? `${ordinal(day)} of every month` : "[CONFIRM day]";
     case "last-weekday":
-      return schedule.weekday != null ? `Last ${WEEKDAYS[schedule.weekday]}` : "[CONFIRM day]";
+      return weekday != null ? `Last ${WEEKDAYS[weekday]}` : "[CONFIRM day]";
     default:
       return "[CONFIRM day]";
   }
@@ -38,16 +51,17 @@ export function scheduleDayLabel(schedule?: ServiceSchedule): string {
 export function serviceOccursOn(schedule: ServiceSchedule | undefined, date: Date): boolean {
   if (!schedule) return false;
   const weekday = date.getDay();
+  const scheduleWeekday = toNumber(schedule.weekday);
   switch (schedule.kind) {
     case "weekly":
-      return schedule.weekday === weekday;
+      return scheduleWeekday === weekday;
     case "nth-weekday":
-      return schedule.weekday === weekday && Math.ceil(date.getDate() / 7) === schedule.nth;
+      return scheduleWeekday === weekday && Math.ceil(date.getDate() / 7) === toNumber(schedule.nth);
     case "monthly-day":
-      return date.getDate() === schedule.day;
+      return date.getDate() === toNumber(schedule.day);
     case "last-weekday": {
       const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-      return schedule.weekday === weekday && date.getDate() + 7 > daysInMonth;
+      return scheduleWeekday === weekday && date.getDate() + 7 > daysInMonth;
     }
     default:
       return false;

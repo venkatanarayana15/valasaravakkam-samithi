@@ -154,9 +154,10 @@ async function readAllRows(ds, tableName) {
 function pickSchedule(row) {
   const s = {};
   if (row.schedule_kind) s.kind = row.schedule_kind;
-  if (row.schedule_weekday !== undefined && row.schedule_weekday !== null) s.weekday = row.schedule_weekday;
-  if (row.schedule_nth !== undefined && row.schedule_nth !== null) s.nth = row.schedule_nth;
-  if (row.schedule_monthday !== undefined && row.schedule_monthday !== null) s.day = row.schedule_monthday;
+  for (const [key, column] of [['weekday', 'schedule_weekday'], ['nth', 'schedule_nth'], ['day', 'schedule_monthday']]) {
+    const n = Number(row[column]);
+    if (row[column] !== undefined && row[column] !== null && row[column] !== '' && Number.isFinite(n)) s[key] = n;
+  }
   if (row.schedule_time) s.time = row.schedule_time;
   if (row.schedule_venue) s.venue = row.schedule_venue;
   return Object.keys(s).length ? s : undefined;
