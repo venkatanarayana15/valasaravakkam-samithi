@@ -72,7 +72,7 @@ Environment variables (see `.env.example`):
 | `ADMIN_TARGET` | Admin API base for rewrites (default `http://localhost:3001`) |
 | `ADMIN_TOKEN` | Shared secret gating CMS mutations + private reads |
 | `BALVIKAS_PHONES_JSON` | Server-only JSON map of Balvikas centre id → guru mobile number. Never commit real numbers; the public page only shows masked values and reveals one number at a time after a human check + rate limit. |
-| `CATALYST_SITE_API_URL` | Catalyst function URL; when set, content is read from Catalyst |
+| `CATALYST_SITE_API_URL` | Catalyst function URL; when set, content is read from Catalyst (falls back to `NEXT_PUBLIC_FUNCTION_URL`, the name Slate uses) |
 | `NEXT_PUBLIC_ASSET_BASE` | Serve images from Stratus bucket instead of `/public` |
 | `NEXT_PUBLIC_SITE_URL` | Canonical origin used for SEO metadata/sitemap |
 

@@ -3,7 +3,9 @@ import { mergeApi, FALLBACK, type SiteData } from "./data-shape";
 const ADMIN_TARGET = process.env.ADMIN_TARGET || "http://localhost:3001";
 // Catalyst function base, e.g. https://…/server/site-api/execute (no trailing slash).
 // When set, the site reads live content from Catalyst Data Store first.
-const CATALYST_API = (process.env.CATALYST_SITE_API_URL || "").replace(/\/$/, "");
+// Slate deployments expose the same origin as NEXT_PUBLIC_FUNCTION_URL, so use
+// that as a fallback (CATALYST_* names are reserved in the Slate env editor).
+const CATALYST_API = (process.env.CATALYST_SITE_API_URL || process.env.NEXT_PUBLIC_FUNCTION_URL || "").replace(/\/$/, "");
 
 // Re-fetch CMS content at most every 60s; when the backend is down we serve
 // the last good copy instantly instead of stalling every request for the

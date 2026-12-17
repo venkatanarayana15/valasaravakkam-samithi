@@ -4,7 +4,8 @@ import fs from "node:fs";
 const ADMIN_TARGET = process.env.ADMIN_TARGET || "http://localhost:3001";
 // Catalyst function base (…/server/site-api/execute). When set, /api/site and
 // /api/contact are served from Catalyst instead of the local admin server.
-const CATALYST_API = (process.env.CATALYST_SITE_API_URL || "").replace(/\/$/, "");
+// NEXT_PUBLIC_FUNCTION_URL is the Slate deployment's name for the same origin.
+const CATALYST_API = (process.env.CATALYST_SITE_API_URL || process.env.NEXT_PUBLIC_FUNCTION_URL || "").replace(/\/$/, "");
 
 const usingCatalyst = Boolean(CATALYST_API);
 const siteApiTarget = usingCatalyst ? `${CATALYST_API}/site` : `${ADMIN_TARGET}/api/site`;
