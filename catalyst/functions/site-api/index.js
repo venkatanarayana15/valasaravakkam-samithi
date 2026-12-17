@@ -77,18 +77,19 @@ function sendJson(res, statusCode, data, extraHeaders) {
 // no CORS headers (server-to-server callers keep working as before).
 function corsHeaders(req) {
   const raw = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  if (!raw.length) return null;
   const origin = req.headers.origin || '';
-  if (origin && raw.includes(origin)) {
-    return {
-      'Access-Control-Allow-Origin': origin,
-      Vary: 'Origin',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Session-Token',
-      'Access-Control-Max-Age': '86400',
-    };
-  }
-  return null;
+  // Public content must stay readable from the deployed site even when the
+  // allowlist env is missing or the gateway strips the Origin header. No
+  // cookies are used, so a wildcard is safe; admin writes still need a token.
+  const acao = origin && (raw.length === 0 || raw.includes(origin)) ? origin : raw.length === 0 ? '*' : null;
+  if (!acao) return null;
+  return {
+    'Access-Control-Allow-Origin': acao,
+    Vary: 'Origin',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Session-Token',
+    'Access-Control-Max-Age': '86400',
+  };
 }
 
 function publicCache(seconds) {

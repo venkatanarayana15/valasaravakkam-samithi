@@ -41,7 +41,14 @@ export function SiteDataProvider({ children, slug = DEFAULT_SLUG }: ProviderProp
     async function load() {
       // Unknown slugs never render fallback content: show the notice shell.
       try {
-        const res = await fetch(tenantSiteUrl(slug), { cache: "no-store" });
+        let res: Response;
+        try {
+          res = await fetch(tenantSiteUrl(slug), { cache: "no-store" });
+        } catch {
+          // Absolute Catalyst URL blocked (CORS/offline): retry through the
+          // same-origin proxy when the app is server-hosted.
+          res = await fetch(`/api/site?samithi=${encodeURIComponent(slug)}`, { cache: "no-store" });
+        }
         if (!res.ok) {
           if (cancelled) return;
           const err = res.status === 403 ? 'suspended' as const : 'unknown' as const;
