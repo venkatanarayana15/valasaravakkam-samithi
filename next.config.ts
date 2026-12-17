@@ -124,6 +124,11 @@ const nextConfig: NextConfig = {
         images: {
           unoptimized: true,
         },
+        // /admin is the static admin SPA copied into public/admin by
+        // scripts/sync-admin.mjs; public files have no directory index.
+        async redirects() {
+          return [{ source: "/admin", destination: "/admin/index.html", permanent: false }];
+        },
       }
     : isStaticExport
       ? {

@@ -4,7 +4,7 @@ const API = "/api";
 // server): stored in localStorage, editable on the login card. Empty =
 // same-origin /api (local dev server or the site's /admin proxy).
 function apiBase() {
-  return (localStorage.getItem("samithi_api_base") || "").replace(/\/$/, "");
+  return (localStorage.getItem("samithi_api_base") || window.SAMITHI_API_BASE || "").replace(/\/$/, "");
 }
 function apiUrl(path) {
   return apiBase() + API + path;

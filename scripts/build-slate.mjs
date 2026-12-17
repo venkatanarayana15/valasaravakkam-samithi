@@ -24,6 +24,8 @@ function moveDir(src, dest) {
 }
 
 async function main() {
+  // Keep the /admin SPA served by the Next app in sync with admin/public.
+  execSync("node scripts/sync-admin.mjs", { cwd: ROOT, stdio: "inherit" });
   // On Slate's nextjs runtime the build runs as `npm run build:slate` but the
   // platform expects a standard Next.js SSR build (.next), not a static export
   // (out/). Detect Slate by its build directory and do a normal SSR build

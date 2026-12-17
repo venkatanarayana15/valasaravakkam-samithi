@@ -3,6 +3,8 @@
 # dependencies
 /node_modules
 /catalyst/functions/*/node_modules
+# generated: admin SPA copied for /admin (npm run sync:admin)
+/public/admin
 /.pnp
 .pnp.*
 .yarn/*

@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:slate": "node scripts/build-slate.mjs",
+    "sync:admin": "node scripts/sync-admin.mjs",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
