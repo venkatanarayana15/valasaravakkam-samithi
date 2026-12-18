@@ -49,7 +49,6 @@ function clearSession() {
   setActiveSamithi(null);
   store = {};
   render();
-  renderLogin();
 }
 
 function isOwner() {
@@ -205,30 +204,61 @@ async function doLogin(login, password) {
 
 // Sign-in screen: convenor login first, API base configurable for Slate.
 function renderLogin(view) {
-  const card = el("div", { class: "card login-card" });
+  const card = el("div", { class: "login-card" });
   card.append(
-    el("div", { class: "login-hero" },
-      el("img", { class: "login-logo", src: "/_ui/img/sssso-emblem-192.png", alt: "Sri Sathya Sai Seva Organisations emblem", width: "64", height: "64" }),
-      el("p", { class: "login-eyebrow" }, "Valasaravakkam Samithi"),
-      el("h3", null, "Sign in to the studio"),
-      el("p", null, "Events, services, coordinators, galleries and site settings — edited with a live preview, published in one step."),
-      el("div", { class: "login-workflow", "aria-hidden": "true" },
-        el("span", null, "1 · Pick a section"),
-        el("span", null, "2 · Edit & preview"),
-        el("span", null, "3 · Save & publish")),
-      el("p", { class: "login-note" },
-        "No public signup — logins are issued by the organisation. Open this page through its server (http://localhost:3001), not by double-clicking the file."))
+    el("aside", { class: "login-brand" },
+      el("img", { class: "login-logo", src: "/_ui/img/sssso-emblem-192.png", alt: "", width: "64", height: "64" }),
+      el("p", { class: "login-eyebrow" }, "Sri Sathya Sai Seva Organisations"),
+      el("h3", null, "Samithi Content Studio"),
+      el("p", { class: "login-brand-sub" }, "Valasaravakkam Samithi · Chennai Metro West"),
+      el("ul", { class: "login-points" },
+        el("li", null, "Events, services, coordinators and galleries"),
+        el("li", null, "Live preview before you publish"),
+        el("li", null, "One-click publish to the website")),
+      el("p", { class: "login-brand-foot" }, "Love All · Serve All · Help Ever · Hurt Never")
+    )
   );
-  const errBox = el("div", { class: "field-error", style: { display: "none", marginBottom: "10px" } });
-  const loginInput = el("input", { type: "text", name: "login", placeholder: "Login id", autocomplete: "username", style: { width: "100%" } });
-  const passInput = el("input", { type: "password", name: "password", placeholder: "Password", autocomplete: "current-password", style: { width: "100%" } });
-  const baseDetails = el("details", { style: { marginTop: "10px", fontSize: "12px", color: "var(--muted)" } });
-  const baseSummary = el("summary", { style: { cursor: "pointer" } }, "Advanced: API server address");
+  const form = el("div", { class: "login-form" });
+  form.append(
+    el("div", { class: "login-form-head" },
+      el("p", { class: "login-eyebrow" }, "Welcome back"),
+      el("h3", null, "Sign in"),
+      el("p", null, "Use the login issued by your Samithi."))
+  );
+  const errBox = el("div", { class: "login-error", role: "alert", style: { display: "none" } });
+  const loginInput = el("input", { type: "text", name: "login", placeholder: "e.g. owner", autocomplete: "username" });
+  const passInput = el("input", { type: "password", name: "password", placeholder: "Your password", autocomplete: "current-password" });
+  const passToggle = el("button", {
+    type: "button",
+    class: "password-toggle",
+    "aria-label": "Show password",
+    onclick: () => {
+      const show = passInput.type === "password";
+      passInput.type = show ? "text" : "password";
+      passToggle.textContent = show ? "Hide" : "Show";
+      passToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    },
+  }, "Show");
   const baseInput = el("input", {
-    type: "text", placeholder: "https://…/server/site-api/execute (empty = same server)",
-    value: localStorage.getItem("samithi_api_base") || "", style: { width: "100%", marginTop: "6px" },
+    type: "text",
+    placeholder: "https://…/server/site-api/execute",
+    value: localStorage.getItem("samithi_api_base") || "",
   });
-  baseDetails.append(baseSummary, el("div", null, "Set this only when the admin is hosted separately (e.g. Slate) from the API.", baseInput));
+  const baseState = el("p", { class: "login-api-state" });
+  const paintBaseState = () => {
+    const v = baseInput.value.trim().replace(/\/$/, "");
+    baseState.textContent = v
+      ? `Requests go to ${v}`
+      : "Empty = same origin (the server this page came from).";
+  };
+  baseInput.addEventListener("input", paintBaseState);
+  paintBaseState();
+  const baseDetails = el("details", { class: "login-advanced" },
+    el("summary", null, "Connection settings"),
+    el("div", { class: "field" },
+      el("label", null, "API server"),
+      baseInput,
+      baseState));
   const submit = async () => {
     errBox.style.display = "none";
     const login = loginInput.value.trim();
@@ -297,18 +327,20 @@ function renderLogin(view) {
       submitBtn.textContent = "Sign In";
     }
   };
-  const submitBtn = el("button", { class: "btn btn-primary", style: { width: "100%", marginTop: "12px" }, onclick: submit }, "Sign In");
+  const submitBtn = el("button", { class: "btn btn-primary login-submit", onclick: submit }, "Sign In");
   const onKey = (e) => { if (e.key === "Enter") submit(); };
   loginInput.addEventListener("keydown", onKey);
   passInput.addEventListener("keydown", onKey);
-  card.append(
+  form.append(
     el("div", { class: "field" }, el("label", null, "Login id"), loginInput),
-    el("div", { class: "field" }, el("label", null, "Password"), passInput),
+    el("div", { class: "field" }, el("label", null, "Password"), el("div", { class: "password-wrap" }, passInput, passToggle)),
     errBox,
     submitBtn,
-    baseDetails
+    baseDetails,
+    el("p", { class: "login-foot" }, "No public signup · access is limited to authorised Samithi users.")
   );
-  view.append(card);
+  card.append(form);
+  view.append(el("div", { class: "login-shell" }, card));
   setTimeout(() => loginInput.focus(), 50);
 }
 
@@ -455,6 +487,7 @@ function selectCollection(name) {
 let currentViewMode = localStorage.getItem("admin-view-mode") || "list";
 
 function render() {
+  document.body.classList.toggle("auth-screen", !authed);
   updateBreadcrumb();
   // #page-title was removed from the markup (breadcrumb shows location);
   // guard keeps this safe if the element ever returns.
