@@ -69,6 +69,7 @@ export function GalleryFolderGrid({
                     src={featured.images[0].src}
                     alt={`${featured.label} – ${featured.images[0].title}`}
                     fill
+                    priority
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className="object-cover transition duration-500 group-hover:scale-105"
                   />

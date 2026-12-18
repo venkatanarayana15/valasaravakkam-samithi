@@ -8,7 +8,7 @@ import ScrollTop from "@/components/ScrollTop";
 import Chatbot from "@/components/Chatbot";
 import { SiteDataProvider } from "@/lib/site-data";
 import { DarkModeProvider } from "@/lib/dark-mode";
-import { asset, siteConfig } from "@/lib/data";
+import { asset, siteConfig, ASSET_BASE } from "@/lib/data";
 import { SITE_URL } from "@/lib/seo";
 
 // Only the weights actually used in the UI. Inter is the body/UI face
@@ -122,15 +122,26 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: light)", color: "#FFF9F0" },
+    { media: "(prefers-color-scheme: dark)", color: "#17120e" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // Warm up the origins the page will talk to: Stratus for images and the
+  // Catalyst function for live content (set at build time on Slate).
+  const functionOrigin = (() => {
+    try {
+      return new URL(process.env.NEXT_PUBLIC_FUNCTION_URL || "").origin;
+    } catch {
+      return "";
+    }
+  })();
   return (
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${fraunces.variable} antialiased`}>
       <head>
+        {ASSET_BASE ? <link rel="preconnect" href={ASSET_BASE} crossOrigin="" /> : null}
+        {functionOrigin ? <link rel="preconnect" href={functionOrigin} crossOrigin="" /> : null}
         {/* Prevent flash of wrong theme on load */}
         <script
           dangerouslySetInnerHTML={{

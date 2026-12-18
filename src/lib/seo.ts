@@ -269,6 +269,8 @@ export function buildHomeJsonLd(
       : "Official website of Valasaravakkam Samithi, Sri Sathya Sai Seva Organisation, Chennai Metro West.",
     isPartOf: { "@id": websiteId },
     about: { "@id": orgId },
+    publisher: { "@id": orgId },
+    dateModified: new Date().toISOString().slice(0, 10),
     inLanguage: "en-IN",
     speakable: {
       "@type": "SpeakableSpecification",

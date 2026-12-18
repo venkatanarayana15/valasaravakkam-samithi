@@ -1,6 +1,6 @@
 import { siteConfig, services as staticServices, stats as staticStats } from "./data";
 import { scheduleDayLabel } from "./schedule";
-import { SITE_URL } from "./seo";
+import { faqEntries, SITE_URL } from "./seo";
 import { KNOWN_SLUGS, tenantApiBase } from "./tenants";
 
 /**
@@ -46,6 +46,13 @@ export function buildLlmsTxt(samithis?: { slug: string; name: string; district?:
   lines.push(`- Phone: ${siteConfig.phone}`);
   lines.push(`- Email: ${siteConfig.email}`);
   lines.push("");
+  lines.push("## Common questions");
+  lines.push("");
+  for (const q of faqEntries().slice(-4)) {
+    lines.push(`### ${q.question}`);
+    lines.push(q.answer);
+    lines.push("");
+  }
   lines.push("## Samithi network");
   lines.push("");
   lines.push(

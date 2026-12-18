@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getServerSiteData } from "@/lib/server-data";
-import { SITE_URL, pageMetadata } from "@/lib/seo";
+import { SITE_URL, WEBSITE_ID, pageMetadata } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import BalvikasExperience from "@/components/balvikas/BalvikasExperience";
+import { BALVIKAS_FAQ } from "@/lib/balvikas-faq";
 
 export const metadata: Metadata = pageMetadata({
   title: "Balvikas Centres in Valasaravakkam | Free Education in Human Values for Children 5–14",
@@ -27,7 +28,7 @@ export default async function BalvikasPage() {
       url: `${SITE_URL}/balvikas`,
       description:
         "Sri Sathya Sai Balvikas — free weekly Education in Human Values classes for children aged 5–14 at seven centres in Valasaravakkam, Chennai.",
-      isPartOf: { "@id": `${SITE_URL}/#organization` },
+      isPartOf: { "@id": WEBSITE_ID },
     },
     {
       "@type": "EducationalOrganization",
@@ -56,6 +57,15 @@ export default async function BalvikasPage() {
         { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
         { "@type": "ListItem", position: 2, name: "Balvikas", item: `${SITE_URL}/balvikas` },
       ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE_URL}/balvikas#faq`,
+      mainEntity: BALVIKAS_FAQ.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
     },
   ];
 
