@@ -3217,6 +3217,10 @@ async function doLogout() {
    ================================================================ */
 
 async function saveAll() {
+  if (sessionMode && isOwner() && !activeSamithi) {
+    toast("Pick a samithi in the Owner Console first", "err");
+    return;
+  }
   const btn = $("#save-all");
   const btnLabel = btn ? btn.querySelector(".save-label") : null;
   if (btn) {
@@ -3230,8 +3234,11 @@ async function saveAll() {
       // Multi-tenant SaaS path: tenant-scoped content endpoints. Members /
       // balvikas have no content endpoint in v1 — they stay read-only here.
       const jobs = [];
+      // Owners write with an explicit tenant context (?samithi=).
+      const samithiQuery =
+        isOwner() && activeSamithi ? `?samithi=${encodeURIComponent(activeSamithi)}` : "";
       const put = (collection, body, label) => jobs.push(
-        api(`/content/${collection}`, { method: "PUT", body: JSON.stringify(body) })
+        api(`/content/${collection}${samithiQuery}`, { method: "PUT", body: JSON.stringify(body) })
           .catch((err) => failed.push(`${label}: ${err.message}`))
       );
       for (const name of ["events", "services", "coordinators", "stats", "activities", "homegallery", "content"]) {

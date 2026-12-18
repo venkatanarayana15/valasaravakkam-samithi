@@ -1236,10 +1236,20 @@ module.exports = async (req, res) => {
       }
       if (req.method === 'PUT' && parts.length === 2 && CONTENT_TABLES.has(parts[1])) {
         const collection = parts[1];
-        // Owner with no samithi cannot write tenant content.
-        const target = me.role === 'owner' ? me.samithi_id : me.samithi_id;
+        // Owners pick the samithi context with ?samithi= (same as GET
+        // /content); convenors are fixed to their own samithi.
+        let target = me.samithi_id;
+        if (me.role === 'owner') {
+          const want = String(parsedUrl.searchParams.get('samithi') || '').toLowerCase();
+          target = want && SLUG_RE.test(want) && !RESERVED_SLUGS.has(want) ? want : null;
+        }
         if (!target || target === '*') {
-          sendJson(res, 403, { error: 'owner needs a samithi context (use owner endpoints)' }, cors);
+          sendJson(res, 403, { error: 'owner needs a samithi context (pass ?samithi=<slug>)' }, cors);
+          return;
+        }
+        const tenants = await readAllRows(ds, TABLES.samithis);
+        if (!tenants.some((t) => t.slug === target)) {
+          sendJson(res, 404, { error: 'unknown samithi' }, cors);
           return;
         }
         const writer = { ...me, samithi_id: target };
