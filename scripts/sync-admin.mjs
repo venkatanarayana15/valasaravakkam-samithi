@@ -20,7 +20,7 @@ fs.rmSync(DEST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DEST, "img"), { recursive: true });
 
 for (const file of ["app.js", "styles.css"]) {
-  const text = fs.readFileSync(path.join(SRC, file), "utf8").replaceAll("/_ui/", "./");
+  const text = fs.readFileSync(path.join(SRC, file), "utf8").replaceAll("/_ui/", "/admin/");
   fs.writeFileSync(path.join(DEST, file), text);
 }
 fs.copyFileSync(
@@ -29,7 +29,7 @@ fs.copyFileSync(
 );
 
 let html = fs.readFileSync(path.join(SRC, "index.html"), "utf8");
-html = html.replaceAll("/_ui/", "./");
+html = html.replaceAll("/_ui/", "/admin/");
 if (FUNCTION_URL) {
   const escaped = FUNCTION_URL.replace(/"/g, "&quot;");
   html = html.replace(

@@ -21,9 +21,10 @@
  * the validated slug. Unknown slug → 404, suspended → 403.
  *
  * Deploy: see catalyst/README.md + nextplan.md Phase 1.
- * CORS: browsers call this from Slate (*.onslate.com), a different origin.
- * Set ALLOWED_ORIGINS (comma-separated exact origins) on the function env;
- * without it, no CORS headers are sent (server-to-server callers unaffected).
+ * CORS: browsers call this from Slate (*.onslate.in), a different origin.
+ * Access-Control-Allow-Origin is added by the Catalyst gateway from the
+ * project's CORS domains (console → CORS); do not emit it from this function
+ * or the browser sees a duplicate header and rejects the response.
  */
 
 const catalyst = require('zcatalyst-sdk-node');
@@ -72,20 +73,11 @@ function sendJson(res, statusCode, data, extraHeaders) {
   res.end(JSON.stringify(data));
 }
 
-// CORS for browser callers on Slate. Allowed origins come from the
-// ALLOWED_ORIGINS env var (comma-separated exact origins). Unset/empty =
-// no CORS headers (server-to-server callers keep working as before).
-function corsHeaders(req) {
-  const raw = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const origin = req.headers.origin || '';
-  // Public content must stay readable from the deployed site even when the
-  // allowlist env is missing or the gateway strips the Origin header. No
-  // cookies are used, so a wildcard is safe; admin writes still need a token.
-  const acao = origin && (raw.length === 0 || raw.includes(origin)) ? origin : raw.length === 0 ? '*' : null;
-  if (!acao) return null;
+// CORS headers for browser callers. The Catalyst gateway owns
+// Access-Control-Allow-Origin (it comes from the project's CORS domains);
+// emitting it here as well produces a duplicate header the browser rejects.
+function corsHeaders() {
   return {
-    'Access-Control-Allow-Origin': acao,
-    Vary: 'Origin',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type, X-Session-Token',
     'Access-Control-Max-Age': '86400',
@@ -972,10 +964,11 @@ async function handleReplaceSiteconfig(ds, res, body, me) {
 
 module.exports = async (req, res) => {
   try {
-    // req.url includes the /execute prefix — strip it before routing.
+    // req.url includes the /execute prefix - strip it before routing. The
+    // admin SPA prefixes API calls with /api, so accept that form too.
     const parsedUrl = new URL(req.url, `https://${req.headers.host}`);
-    const path = parsedUrl.pathname.replace(/^\/execute/, '') || '/';
-    const cors = corsHeaders(req) || {};
+    const path = parsedUrl.pathname.replace(/^\/execute/, '').replace(/^\/api(?=\/|$)/, '') || '/';
+    const cors = corsHeaders();
     const cache = publicCache(60);
 
     // CORS preflight for browser callers.
