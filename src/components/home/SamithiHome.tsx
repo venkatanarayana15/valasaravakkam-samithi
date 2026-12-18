@@ -12,6 +12,7 @@ import Coordinators from "@/components/home/Coordinators";
 import AboutSection from "@/components/home/AboutSection";
 import ContactSection from "@/components/home/ContactSection";
 import { useSiteData } from "@/lib/site-data";
+import type { FaqEntry } from "@/lib/seo";
 
 /** Branded notice for unknown/suspended tenants — never another samithi's data. */
 export function TenantNotFound() {
@@ -36,7 +37,7 @@ export function TenantNotFound() {
   );
 }
 
-export function SamithiSections() {
+export function SamithiSections({ faq }: { faq?: FaqEntry[] }) {
   const { tenantError } = useSiteData();
   if (tenantError) return <TenantNotFound />;
   return (
@@ -50,12 +51,12 @@ export function SamithiSections() {
       <Memories />
       <Coordinators />
       <Stats />
-      <ContactSection />
+      <ContactSection faq={faq} />
     </>
   );
 }
 
 /** Shared homepage composition — used by `/` and `/s/[slug]`. */
-export default function SamithiHome() {
-  return <SamithiSections />;
+export default function SamithiHome({ faq }: { faq?: FaqEntry[] }) {
+  return <SamithiSections faq={faq} />;
 }

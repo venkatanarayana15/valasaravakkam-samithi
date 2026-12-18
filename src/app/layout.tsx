@@ -52,13 +52,9 @@ export const metadata: Metadata = {
   ],
   applicationName: siteConfig.name,
   authors: [{ name: "Valasaravakkam Samithi" }],
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "/",
     siteName: "Valasaravakkam Samithi",
     title: "Valasaravakkam Samithi | Sri Sathya Sai Seva Organisation, Chennai Metro West",
     description:
@@ -121,10 +117,6 @@ export const metadata: Metadata = {
     "dcterms.type": "Website",
     "rating": "general",
     "referrer": "strict-origin-when-cross-origin",
-    "speakable": JSON.stringify({
-      "@type": "SpeakableSpecification",
-      cssSelector: ["#hero", "#upcoming-events", "#services", "#contact"],
-    }),
   },
 };
 

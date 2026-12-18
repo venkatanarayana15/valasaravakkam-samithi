@@ -3,6 +3,7 @@ import { SiteDataProvider } from "@/lib/site-data";
 import { TenantCategory } from "@/components/gallery/TenantGallery";
 import { galleryCategories as staticCategories } from "@/lib/data";
 import { KNOWN_SLUGS } from "@/lib/tenants";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ slug: string; category: string }>;
@@ -18,11 +19,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, category } = await params;
-  return {
-    title: "Gallery",
-    description: "Photo gallery — divine moments and seva snapshots.",
-    alternates: { canonical: `/s/${slug}/gallery/${category}` },
-  };
+  const name = slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  const found = staticCategories.find((c) => c.slug === category);
+  return pageMetadata({
+    title: { absolute: `${found ? `${found.label} Gallery` : "Gallery"} | ${name} Samithi` },
+    description: found?.description || "Photo gallery — divine moments and seva snapshots.",
+    path: `/s/${slug}/gallery/${category}`,
+    siteName: `${name} Samithi`,
+    imageAlt: `${name} Samithi gallery`,
+  });
 }
 
 export default async function TenantCategoryPage({ params }: Props) {

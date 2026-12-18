@@ -1,18 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Security & Privacy",
   description:
     "Security and privacy information for the Valasaravakkam Samithi website — responsible disclosure, data handling, admin controls, and how we protect visitor information.",
-  alternates: { canonical: "/security" },
-  openGraph: {
-    title: "Security & Privacy | Valasaravakkam Samithi",
-    description:
-      "How we protect visitor information and report security issues — responsible disclosure and data-handling practices.",
-    url: "/security",
-  },
-};
+  path: "/security",
+  imageAlt: "Valasaravakkam Samithi security and privacy",
+});
 
 export default function SecurityPage() {
   return (

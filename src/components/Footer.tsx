@@ -18,6 +18,7 @@ export default function Footer() {
     { label: "Balvikas", href: "/balvikas" },
     { label: "Gallery", href: `${base}/gallery` },
     { label: "Contact", href: `${base}/#contact` },
+    { label: "FAQ", href: `${base}/#faq` },
     { label: "All Samithis", href: "/samithis" },
     { label: "Privacy", href: "/privacy" },
     { label: "Terms", href: "/terms" },

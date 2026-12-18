@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Use",
   description:
     "Terms for using the Valasaravakkam Samithi website: content accuracy, external links, photographs and contact.",
-  alternates: { canonical: "/terms" },
-};
+  path: "/terms",
+  imageAlt: "Valasaravakkam Samithi terms of use",
+});
 
 const p = "mt-3 text-sm leading-relaxed text-[#374151] dark:text-gray-300 sm:text-[15px]";
 const h2 =

@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
 import { getServerSiteData } from "@/lib/server-data";
-import { SITE_URL } from "@/lib/seo";
+import { SITE_URL, pageMetadata } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import BalvikasExperience from "@/components/balvikas/BalvikasExperience";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Balvikas Centres in Valasaravakkam | Free Education in Human Values for Children 5–14",
   description:
     "Free Sri Sathya Sai Balvikas classes for children aged 5–14 at 7 centres in Valasaravakkam, Alwarthirunagar, West KK Nagar and Virugambakkam. Education in Human Values — Truth, Right Conduct, Peace, Love, Non-Violence. Everything is free.",
-  alternates: { canonical: "/balvikas" },
-  openGraph: {
-    title: "Balvikas Centres in Valasaravakkam | Sri Sathya Sai Balvikas",
-    description:
-      "Free values-education classes for children aged 5–14 at 7 centres near you. Find a centre, talk to a guru, or send an enquiry.",
-    url: "/balvikas",
-    images: ["/assets/img/sathya-sai-100-years-logo.png"],
-  },
-};
+  path: "/balvikas",
+  imageAlt: "Free Balvikas classes for children aged 5–14 in Valasaravakkam",
+});
 
 export default async function BalvikasPage() {
   const { galleryCategories, siteConfig } = await getServerSiteData();

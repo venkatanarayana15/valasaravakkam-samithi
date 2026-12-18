@@ -30,11 +30,6 @@ function weekAgo() {
   d.setDate(d.getDate() - 7);
   return d;
 }
-function yearAgo() {
-  const d = new Date();
-  d.setFullYear(d.getFullYear() - 1);
-  return d;
-}
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const slugs = await liveSlugs();
@@ -63,38 +58,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.9,
     },
-    // Surface the organisation's most important entity pages explicitly so
-    // Google knows they exist even before internal link equity builds up.
-    {
-      url: `${SITE_URL}#upcoming-events`,
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: 0.9,
-    },
-    {
-      url: `${SITE_URL}#services`,
-      lastModified: yearAgo(),
-      changeFrequency: "monthly" as const,
-      priority: 0.8,
-    },
-    {
-      url: `${SITE_URL}#about`,
-      lastModified: yearAgo(),
-      changeFrequency: "yearly" as const,
-      priority: 0.7,
-    },
-    {
-      url: `${SITE_URL}#contact`,
-      lastModified: yearAgo(),
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
-    },
-    {
-      url: `${SITE_URL}/thank-you`,
-      lastModified: yearAgo(),
-      changeFrequency: "yearly" as const,
-      priority: 0.2,
-    },
+    // Hash fragments (#services, #contact) are not valid sitemap URLs; they
+    // are part of "/" and are already covered by the home entry.
     {
       url: `${SITE_URL}/security`,
       lastModified: now,
@@ -135,20 +100,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.95,
     })),
     ...slugs.flatMap((slug) =>
-      galleryCategories.map((c) => ({
-        url: `${SITE_URL}/s/${slug}/gallery/${c.slug}`,
-        lastModified: weekAgo(),
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
-      })),
+      [
+        {
+          url: `${SITE_URL}/s/${slug}/gallery`,
+          lastModified: weekAgo(),
+          changeFrequency: "monthly" as const,
+          priority: 0.7,
+        },
+        ...galleryCategories.map((c) => ({
+          url: `${SITE_URL}/s/${slug}/gallery/${c.slug}`,
+          lastModified: weekAgo(),
+          changeFrequency: "monthly" as const,
+          priority: 0.6,
+        })),
+      ],
     ),
-    // llms.txt — the GEO entry point for answer engines; list it so the
-    // sitemap advertises it alongside the HTML pages.
-    {
-      url: `${SITE_URL}/llms.txt`,
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: 0.4,
-    },
   ];
 }

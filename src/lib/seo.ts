@@ -1,4 +1,5 @@
-import { siteConfig, services as staticServices } from "./data";
+import type { Metadata } from "next";
+import { siteConfig, services as staticServices, ASSET_BASE } from "./data";
 import { DEFAULT_SLUG } from "./tenants";
 
 /**
@@ -8,6 +9,73 @@ import { DEFAULT_SLUG } from "./tenants";
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.valasaravakkamsamithi.linkpc.net"
 ).replace(/\/$/, "");
+
+/** Stable @ids so entities across pages resolve to the same nodes. */
+export const ORG_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}#website`;
+
+/** Absolute @id for a page's WebPage node. */
+export function webPageId(path: string): string {
+  return `${SITE_URL}${path === "/" ? "/" : path}#webpage`;
+}
+
+/**
+ * Plain string for a Metadata title (which may be a template object).
+ */
+function titleText(title: Metadata["title"]): string {
+  if (typeof title === "string") return title;
+  if (title && typeof title === "object") {
+    if ("absolute" in title && title.absolute) return title.absolute;
+    if ("default" in title && title.default) return title.default;
+  }
+  return "";
+}
+
+/**
+ * Standard page metadata: canonical + matching Open Graph/Twitter so every
+ * route declares its own URL instead of inheriting the homepage's.
+ */
+export function pageMetadata(input: {
+  title: Metadata["title"];
+  description: string;
+  path: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  siteName?: string;
+}): Metadata {
+  const {
+    title,
+    description,
+    path,
+    image = "/assets/img/hero-bg.jpg",
+    imageAlt = "Valasaravakkam Samithi",
+    noindex = false,
+    siteName = siteConfig.name,
+  } = input;
+  const ogTitle = titleText(title) || siteName;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    ...(noindex ? { robots: { index: false, follow: false } } : {}),
+    openGraph: {
+      type: "website",
+      locale: "en_IN",
+      url: path,
+      siteName,
+      title: ogTitle,
+      description,
+      images: [{ url: image, alt: imageAlt }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description,
+      images: [image],
+    },
+  };
+}
 
 /** Brand palette for Search Console / manifest / og-image consistency. */
 export const BRAND = {
@@ -138,23 +206,75 @@ export function buildHomeJsonLd(
     "@id": `${SITE_URL}/#organization`,
     name: siteConfig.name,
     alternateName: siteConfig.shortName,
+    slogan: siteConfig.tagline,
     description:
       "Sri Sathya Sai Seva Organisation – Valasaravakkam Samithi, Chennai Metro West. Weekly bhajans, Balvikas, Narayana Seva, Sai Protein, temple cleaning and study circle.",
     url: SITE_URL,
-    logo: `${SITE_URL}/assets/img/sssso-emblem-192.png`,
-    image: `${SITE_URL}/assets/img/sathya-sai-100-years-logo.png`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/assets/img/sssso-emblem-512.png`,
+      width: 512,
+      height: 512,
+    },
+    image: `${SITE_URL}/assets/img/hero-bg.jpg`,
     telephone: siteConfig.phone,
     email: siteConfig.email,
     address: toPostalAddress(siteConfig.address),
+    hasMap: siteConfig.mapsDirections,
     sameAs: [
       "https://www.facebook.com/SSSSOCMW/",
       "https://www.instagram.com/sssso_tn/",
       siteConfig.youtube,
     ],
+    areaServed: { "@type": "City", name: "Chennai" },
+    knowsAbout: [
+      "Bhajans",
+      "Balvikas",
+      "Education in Human Values",
+      "Narayana Seva",
+      "Sai Protein",
+      "Temple cleaning seva",
+      "Study circle",
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: siteConfig.phone,
+      email: siteConfig.email,
+      areaServed: "IN",
+      availableLanguage: ["English"],
+    },
   };
 
-  const orgId = tenant ? tenant.id : `${SITE_URL}/#organization`;
+  const orgId = tenant ? tenant.id : ORG_ID;
   const orgUrl = tenant ? tenant.url : SITE_URL;
+  const orgName = tenant ? tenant.name : siteConfig.name;
+  const websiteId = `${orgUrl}#website`;
+  const webpageId = `${orgUrl}#webpage`;
+  const website = {
+    "@type": "WebSite",
+    "@id": websiteId,
+    url: orgUrl,
+    name: orgName,
+    inLanguage: "en-IN",
+    publisher: { "@id": orgId },
+  };
+  const webpage = {
+    "@type": "WebPage",
+    "@id": webpageId,
+    url: orgUrl,
+    name: `${orgName} | Sri Sathya Sai Seva Organisation`,
+    description: tenant
+      ? `Official website of ${orgName} under the Sri Sathya Sai Seva Organisation.`
+      : "Official website of Valasaravakkam Samithi, Sri Sathya Sai Seva Organisation, Chennai Metro West.",
+    isPartOf: { "@id": websiteId },
+    about: { "@id": orgId },
+    inLanguage: "en-IN",
+    speakable: {
+      "@type": "SpeakableSpecification",
+      cssSelector: ["#hero", "#upcoming-events", "#services", "#contact", "#faq"],
+    },
+  };
   const events = data.upcomingEvents.slice(0, 8).map((e) => ({
     "@type": "Event",
     name: e.title,
@@ -175,52 +295,73 @@ export function buildHomeJsonLd(
     organizer: { "@id": orgId },
   }));
 
-  return [org, ...events];
+  return [org, website, webpage, ...events];
 }
 
-/** JSON-LD for gallery pages (ImageGallery + breadcrumb). */
+/** JSON-LD for gallery pages (CollectionPage + breadcrumb + ImageGallery). */
 export function buildGalleryJsonLd(
   categories: { slug: string; label: string; description: string; images: unknown[] }[],
+  basePath = "/gallery",
 ): JsonLdGraph {
+  const pageUrl = `${SITE_URL}${basePath}`;
+  const isIndex = basePath === "/gallery";
   const crumbs = [
     { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-    { "@type": "ListItem", position: 2, name: "Gallery", item: `${SITE_URL}/gallery` },
+    ...(isIndex
+      ? [{ "@type": "ListItem", position: 2, name: "Gallery", item: pageUrl }]
+      : [
+          { "@type": "ListItem", position: 2, name: "Gallery", item: `${SITE_URL}/gallery` },
+          { "@type": "ListItem", position: 3, name: categories[0]?.label || "Gallery", item: pageUrl },
+        ]),
   ];
+  const absoluteImage = (src: string): string => {
+    if (/^https?:\/\//i.test(src)) return src;
+    return `${ASSET_BASE || SITE_URL}${src.startsWith("/") ? "" : "/"}${src}`;
+  };
   return [
     {
       "@type": "CollectionPage",
-      "@id": `${SITE_URL}/gallery#page`,
-      name: "Gallery | Valasaravakkam Samithi",
-      url: `${SITE_URL}/gallery`,
-      isPartOf: { "@id": `${SITE_URL}/#organization` },
+      "@id": `${pageUrl}#page`,
+      name: `${categories[0]?.label || "Gallery"} | Valasaravakkam Samithi`,
+      url: pageUrl,
+      isPartOf: { "@id": ORG_ID },
     },
     {
       "@type": "BreadcrumbList",
-      "@id": `${SITE_URL}/gallery#breadcrumb`,
+      "@id": `${pageUrl}#breadcrumb`,
       itemListElement: crumbs,
     },
     ...categories.map((c) => ({
       "@type": "ImageGallery",
       name: c.label,
       description: c.description,
-      url: `${SITE_URL}/gallery/${c.slug}`,
+      url: isIndex ? `${SITE_URL}/gallery/${c.slug}` : pageUrl,
       ...(Array.isArray(c.images) && c.images.length > 0
-        ? { image: c.images.map((i) => (i as { src?: string }).src).filter(Boolean).slice(0, 12) }
+        ? {
+            image: c.images
+              .map((i) => (i as { src?: string }).src)
+              .filter((s): s is string => !!s)
+              .slice(0, 12)
+              .map(absoluteImage),
+          }
         : {}),
     })),
   ];
 }
 
 /**
- * FAQPage JSON-LD for answer engines (Google rich results, voice assistants)
- * and generative-engine citations. Every Q&A is DERIVED from shipped content
- * (service descriptions, site config) — no invented facts. `orgName`
- * parameterises the tenant pages; defaults to Valasaravakkam.
+ * FAQ entries for answer engines (Google rich results, voice assistants) and
+ * generative-engine citations. Every Q&A is DERIVED from shipped content
+ * (service descriptions, site config) — no invented facts. The same entries
+ * feed the visible FAQ and the FAQPage JSON-LD so they can never diverge.
  */
-export function buildFaqJsonLd(
+export type FaqEntry = { question: string; answer: string };
+
+export function faqEntries(
   orgName: string = siteConfig.name,
   contact?: { phone?: string; email?: string; address?: string; tagline?: string },
-): JsonLdGraph {
+  services: { title: string; description: string }[] = staticServices,
+): FaqEntry[] {
   const firstSentence = (text: string): string => {
     const m = text.split(/(?<=[.!?])\s/)[0]?.trim();
     return m || text.trim();
@@ -229,33 +370,45 @@ export function buildFaqJsonLd(
   const email = contact?.email || siteConfig.email;
   const address = contact?.address || siteConfig.address;
   const tagline = contact?.tagline || siteConfig.tagline;
-  const questions: { name: string; text: string }[] = staticServices
-    .slice(0, 5)
-    .map((s) => ({
-      name: `What is ${s.title} at ${orgName}?`,
-      text: firstSentence(s.description),
-    }));
-  questions.push(
+  const out: FaqEntry[] = services.slice(0, 4).map((s) => ({
+    question: `What is ${s.title} at ${orgName}?`,
+    answer: firstSentence(s.description),
+  }));
+  out.push(
     {
-      name: `How do I contact ${orgName}?`,
-      text: `Phone ${phone}, email ${email}. Address: ${address}.`,
+      question: `Where is ${orgName} located?`,
+      answer: `${orgName} is at ${address}.`,
     },
     {
-      name: `Is there any fee to join ${orgName} programs?`,
-      text: `No. All programs are free and open to all. ${tagline}`,
+      question: `How do I contact ${orgName}?`,
+      answer: `Phone ${phone} or email ${email}. You can also use the contact form on this website.`,
     },
     {
-      name: `What is the motto of ${orgName}?`,
-      text: tagline,
+      question: `Is there any fee to join ${orgName} programs?`,
+      answer: `No. All programs are free and open to all. ${tagline}`,
+    },
+    {
+      question: `What is the motto of ${orgName}?`,
+      answer: tagline,
     },
   );
+  return out.slice(0, 8);
+}
+
+export function buildFaqJsonLd(
+  orgName: string = siteConfig.name,
+  contact?: { phone?: string; email?: string; address?: string; tagline?: string },
+  services?: { title: string; description: string }[],
+  pageUrl: string = SITE_URL,
+): JsonLdGraph {
   return [
     {
       "@type": "FAQPage",
-      mainEntity: questions.slice(0, 8).map((q) => ({
+      "@id": `${pageUrl}#faq`,
+      mainEntity: faqEntries(orgName, contact, services).map((q) => ({
         "@type": "Question",
-        name: q.name,
-        acceptedAnswer: { "@type": "Answer", text: q.text },
+        name: q.question,
+        acceptedAnswer: { "@type": "Answer", text: q.answer },
       })),
     },
   ];

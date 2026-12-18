@@ -4,7 +4,7 @@ import { galleryCategories as staticCategories } from "@/lib/data";
 import { getServerSiteData } from "@/lib/server-data";
 import CategoryGallery from "@/components/gallery/CategoryGallery";
 import JsonLd from "@/components/JsonLd";
-import { buildGalleryJsonLd } from "@/lib/seo";
+import { buildGalleryJsonLd, pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ category: string }>;
@@ -19,16 +19,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { galleryCategories } = await getServerSiteData();
   const found = galleryCategories.find((c) => c.slug === category) ?? staticCategories.find((c) => c.slug === category);
   if (!found) return { title: "Gallery | Valasaravakkam Samithi" };
-  return {
+  return pageMetadata({
     title: `${found.label} Gallery`,
     description: found.description,
-    alternates: { canonical: `/gallery/${category}` },
-    openGraph: {
-      title: `${found.label} Gallery | Valasaravakkam Samithi`,
-      description: found.description,
-      url: `/gallery/${category}`,
-    },
-  };
+    path: `/gallery/${category}`,
+    imageAlt: `${found.label} gallery — Valasaravakkam Samithi`,
+  });
 }
 
 export default async function CategoryPage({ params }: Props) {
@@ -41,14 +37,17 @@ export default async function CategoryPage({ params }: Props) {
     <div className="min-h-screen bg-surface px-4 py-8 dark:bg-[#17120e] sm:py-10 md:py-12">
       <JsonLd
         id="jsonld-gallery"
-        graph={buildGalleryJsonLd([
-          {
-            slug: found.slug,
-            label: found.label,
-            description: found.description,
-            images: found.images,
-          },
-        ])}
+        graph={buildGalleryJsonLd(
+          [
+            {
+              slug: found.slug,
+              label: found.label,
+              description: found.description,
+              images: found.images,
+            },
+          ],
+          `/gallery/${category}`,
+        )}
       />
       <div className="mx-auto max-w-7xl">
         <CategoryGallery category={found} />

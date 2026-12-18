@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SiteDataProvider } from "@/lib/site-data";
 import SamithiHome from "@/components/home/SamithiHome";
 import JsonLd from "@/components/JsonLd";
-import { buildHomeJsonLd, buildFaqJsonLd, buildTenantOrg } from "@/lib/seo";
+import { buildHomeJsonLd, buildFaqJsonLd, faqEntries, pageMetadata, buildTenantOrg, SITE_URL } from "@/lib/seo";
 import { getServerSiteData } from "@/lib/server-data";
 import { KNOWN_SLUGS, tenantApiBase, tenantSiteUrl } from "@/lib/tenants";
 import { mergeApi, type SiteData } from "@/lib/data-shape";
@@ -21,43 +21,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const title = `${prettyName(slug)} Samithi`;
-  const description = `${title} — Sri Sathya Sai Seva Organisation. Love All, Serve All. Help Ever, Hurt Never.`;
-  return {
-    title,
-    description,
-    alternates: { canonical: `/s/${slug}` },
-    openGraph: {
-      title: `${title} | SSSO Samithi Network`,
-      description,
-      url: `/s/${slug}`,
-      images: [
-        {
-          url: "/assets/img/sathya-sai-100-years-logo.png",
-          width: 512,
-          height: 512,
-          alt: "Sri Sathya Sai Centenary Celebrations logo, 100 years",
-        },
-        {
-          url: "/assets/img/sssso-emblem-512.png",
-          width: 512,
-          height: 512,
-          alt: "Sri Sathya Sai Seva Organisations emblem",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${title} | SSSO Samithi Network`,
-      description,
-      images: ["/assets/img/sathya-sai-100-years-logo.png"],
-    },
-    other: {
-      speakable: JSON.stringify({
-        "@type": "SpeakableSpecification",
-        cssSelector: ["#hero", "#upcoming-events", "#services", "#contact"],
-      }),
-    },
-  };
+  return pageMetadata({
+    title: { absolute: title },
+    description: `${title} — Sri Sathya Sai Seva Organisation. Bhajans, Balvikas, seva and spiritual programs. Love All, Serve All. Help Ever, Hurt Never.`,
+    path: `/s/${slug}`,
+    siteName: `${title} | SSSO Samithi Network`,
+    imageAlt: `${title} — Sri Sathya Sai Seva Organisation`,
+  });
 }
 
 export default async function SamithiPage({ params }: Props) {
@@ -97,24 +67,26 @@ export default async function SamithiPage({ params }: Props) {
     }
   }
 
+  // Only build FAQ content when the tenant's own data resolved: the defaults
+  // would otherwise be the root samithi's contact details.
+  const orgName = data?.siteConfig?.name || `${prettyName(safe)} Samithi`;
+  const contact = data
+    ? {
+        phone: data.siteConfig?.phone,
+        email: data.siteConfig?.email,
+        address: data.siteConfig?.address,
+        tagline: data.siteConfig?.tagline,
+      }
+    : undefined;
+  const faq = data ? faqEntries(orgName, contact, data.services) : [];
+
   return (
     <SiteDataProvider slug={safe}>
       {jsonLd ? <JsonLd graph={jsonLd} id={`jsonld-${safe}`} /> : null}
-      <JsonLd
-        graph={buildFaqJsonLd(
-          `${prettyName(safe)} Samithi`,
-          data
-            ? {
-                phone: data.siteConfig?.phone,
-                email: data.siteConfig?.email,
-                address: data.siteConfig?.address,
-                tagline: data.siteConfig?.tagline,
-              }
-            : undefined,
-        )}
-        id={`jsonld-faq-${safe}`}
-      />
-      <SamithiHome />
+      {faq.length > 0 ? (
+        <JsonLd graph={buildFaqJsonLd(orgName, contact, data?.services, `${SITE_URL}/s/${safe}`)} id={`jsonld-faq-${safe}`} />
+      ) : null}
+      <SamithiHome faq={faq} />
     </SiteDataProvider>
   );
 }

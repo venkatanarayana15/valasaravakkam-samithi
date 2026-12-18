@@ -1,4 +1,5 @@
 import { siteConfig, services as staticServices, stats as staticStats } from "./data";
+import { scheduleDayLabel } from "./schedule";
 import { SITE_URL } from "./seo";
 import { KNOWN_SLUGS, tenantApiBase } from "./tenants";
 
@@ -22,13 +23,15 @@ export function buildLlmsTxt(samithis?: { slug: string; name: string; district?:
   lines.push(`- Home: ${SITE_URL}/`);
   lines.push(`- Find a samithi (directory of every samithi website): ${SITE_URL}/samithis`);
   lines.push(`- Gallery: ${SITE_URL}/gallery`);
+  lines.push(`- Balvikas (free values education, ages 5–14): ${SITE_URL}/balvikas`);
+  lines.push(`- Frequently asked questions: ${SITE_URL}/#faq`);
   lines.push(`- Contact: ${SITE_URL}/#contact`);
   lines.push("");
   lines.push("## Programs (regular schedules)");
   lines.push("");
   for (const s of staticServices) {
     const first = s.description.split(/(?<=[.!?])\s/)[0]?.trim() || s.description.trim();
-    lines.push(`- ${s.title}: ${first}`);
+    lines.push(`- ${s.title} (${scheduleDayLabel(s.schedule)}): ${first}`);
   }
   lines.push("");
   lines.push("## Samithi in numbers");

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildHomeJsonLd, buildGalleryJsonLd, buildTenantOrg, SITE_URL } from "@/lib/seo";
+import { buildHomeJsonLd, buildGalleryJsonLd, buildTenantOrg, pageMetadata, SITE_URL, WEBSITE_ID } from "@/lib/seo";
 
 describe("SITE_URL", () => {
   it("has no trailing slash (safe to concatenate paths)", () => {
@@ -8,6 +8,25 @@ describe("SITE_URL", () => {
 
   it("is an absolute https URL", () => {
     expect(SITE_URL.startsWith("https://")).toBe(true);
+  });
+});
+
+describe("pageMetadata", () => {
+  it("declares its own canonical and Open Graph URL", () => {
+    const m = pageMetadata({ title: "Gallery", description: "Photos", path: "/gallery" });
+    expect(m.alternates).toEqual({ canonical: "/gallery" });
+    expect((m.openGraph as { url?: string }).url).toBe("/gallery");
+    expect((m.twitter as { card?: string }).card).toBe("summary_large_image");
+  });
+
+  it("uses absolute titles unchanged for tenant pages", () => {
+    const m = pageMetadata({ title: { absolute: "Porur Samithi" }, description: "d", path: "/s/porur" });
+    expect((m.openGraph as { title?: string }).title).toBe("Porur Samithi");
+  });
+
+  it("marks noindex pages", () => {
+    const m = pageMetadata({ title: "Thank You", description: "d", path: "/thank-you", noindex: true });
+    expect(m.robots).toEqual({ index: false, follow: false });
   });
 });
 
@@ -21,6 +40,19 @@ describe("buildHomeJsonLd", () => {
     expect(org!.telephone).toBeTruthy();
     expect(org!.email).toBeTruthy();
     expect((org!.address as { "@type": string })["@type"]).toBe("PostalAddress");
+  });
+
+  it("emits WebSite and WebPage nodes linked to the organization", () => {
+    const graph = buildHomeJsonLd(base);
+    const org = graph.find((n) => Array.isArray(n["@type"]));
+    const website = graph.find((n) => n["@type"] === "WebSite");
+    const webpage = graph.find((n) => n["@type"] === "WebPage");
+    expect(website).toBeDefined();
+    expect(webpage).toBeDefined();
+    expect(website!["@id"]).toBe(WEBSITE_ID);
+    expect((webpage!.about as { "@id": string })["@id"]).toBe(org!["@id"]);
+    expect((webpage!.speakable as { "@type": string })["@type"]).toBe("SpeakableSpecification");
+    expect((website!.publisher as { "@id": string })["@id"]).toBe(org!["@id"]);
   });
 
   it("emits one Event node per upcoming event (capped at 8)", () => {

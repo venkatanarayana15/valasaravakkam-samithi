@@ -3,11 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { BsCheckCircle, BsChevronLeft } from "react-icons/bs";
 import { asset } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Thank You",
   description: "Your message has been submitted successfully.",
-};
+  path: "/thank-you",
+  noindex: true,
+});
 
 export default function ThankYouPage() {
   return (

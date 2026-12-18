@@ -8,6 +8,8 @@ import { tenantContactUrl } from "@/lib/tenants";
 import { copy } from "@/lib/copy";
 import SectionTitle from "@/components/SectionTitle";
 import Reveal from "@/components/Reveal";
+import FaqBlock from "@/components/home/FaqBlock";
+import type { FaqEntry } from "@/lib/seo";
 
 const FORMSUBMIT_URL = "https://formsubmit.co/8d83ef3758007b64d1254ddb0557f410";
 
@@ -18,7 +20,7 @@ const requiredMark = (
   </span>
 );
 
-export default function ContactSection() {
+export default function ContactSection({ faq }: { faq?: FaqEntry[] }) {
   const { siteConfig, slug, content } = useSiteData();
   const config = siteConfig ?? staticSiteConfig;
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -315,6 +317,7 @@ export default function ContactSection() {
             </Reveal>
           </div>
         </div>
+        <FaqBlock entries={faq} />
       </div>
     </section>
   );

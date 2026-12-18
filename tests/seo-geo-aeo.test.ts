@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildFaqJsonLd } from "@/lib/seo";
+import { buildFaqJsonLd, faqEntries } from "@/lib/seo";
 import { buildLlmsTxt } from "@/lib/llms";
 
 describe("buildFaqJsonLd", () => {
@@ -32,6 +32,16 @@ describe("buildFaqJsonLd", () => {
     for (const q of qs) {
       expect(((q.acceptedAnswer as Record<string, unknown>).text as string).trim().length).toBeGreaterThan(0);
     }
+  });
+
+  it("keeps the visible FAQ and the JSON-LD in lockstep", () => {
+    const entries = faqEntries();
+    const graph = buildFaqJsonLd();
+    const qs = graph[0].mainEntity as Record<string, unknown>[];
+    expect(qs.map((q) => q.name)).toEqual(entries.map((e) => e.question));
+    expect(qs.map((q) => (q.acceptedAnswer as Record<string, unknown>).text)).toEqual(
+      entries.map((e) => e.answer)
+    );
   });
 });
 

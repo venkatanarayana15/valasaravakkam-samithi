@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteDataProvider } from "@/lib/site-data";
 import { TenantGalleryIndex } from "@/components/gallery/TenantGallery";
 import { KNOWN_SLUGS } from "@/lib/tenants";
+import { pageMetadata } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -13,11 +14,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return {
-    title: "Gallery",
-    description: "Photo gallery — divine moments and seva snapshots.",
-    alternates: { canonical: `/s/${slug}/gallery` },
-  };
+  const name = slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  return pageMetadata({
+    title: { absolute: `Gallery | ${name} Samithi` },
+    description: `Photo gallery of ${name} Samithi — divine moments and seva snapshots.`,
+    path: `/s/${slug}/gallery`,
+    siteName: `${name} Samithi`,
+    imageAlt: `${name} Samithi gallery`,
+  });
 }
 
 export default async function TenantGalleryPage({ params }: Props) {

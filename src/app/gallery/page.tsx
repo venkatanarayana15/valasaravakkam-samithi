@@ -2,20 +2,15 @@ import type { Metadata } from "next";
 import { getServerSiteData } from "@/lib/server-data";
 import { GalleryFolderGrid } from "@/components/gallery/TenantGallery";
 import JsonLd from "@/components/JsonLd";
-import { buildGalleryJsonLd } from "@/lib/seo";
+import { buildGalleryJsonLd, pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Gallery",
   description:
     "Photo gallery of Valasaravakkam Samithi — Balvikas classes, temple cleaning seva, bhajans and community outreach moments from the Sri Sathya Sai Seva Organisation, Chennai Metro West.",
-  alternates: { canonical: "/gallery" },
-  openGraph: {
-    title: "Gallery | Valasaravakkam Samithi",
-    description:
-      "Divine moments and seva snapshots — Balvikas, temple cleaning, bhajans and community outreach.",
-    url: "/gallery",
-  },
-};
+  path: "/gallery",
+  imageAlt: "Valasaravakkam Samithi photo gallery",
+});
 
 export default async function GalleryPage() {
   const { galleryCategories } = await getServerSiteData();

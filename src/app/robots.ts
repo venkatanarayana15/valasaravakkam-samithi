@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   // GEO stance: AI answer engines and their crawlers are explicitly welcome
   // (they cite /llms.txt + structured data). Admin/API/utility paths stay
   // closed to everyone, bots included.
-  const closed = ["/admin", "/_ui", "/api/", "/thank-you"];
+  const closed = ["/admin", "/_ui", "/api/", "/uploads", "/thank-you"];
   return {
     rules: [
       {

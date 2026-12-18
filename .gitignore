@@ -64,3 +64,6 @@ next-env.d.ts
 
 # macOS noise
 .DS_Store
+
+# Catalyst CLI credentials/config
+/catalyst/.catalystrc

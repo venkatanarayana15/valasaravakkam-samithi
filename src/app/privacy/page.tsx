@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Notice",
   description:
     "How Valasaravakkam Samithi handles the information you share through this website, including contact-form details and photographs of children.",
-  alternates: { canonical: "/privacy" },
-};
+  path: "/privacy",
+  imageAlt: "Valasaravakkam Samithi privacy notice",
+});
 
 const sectionClass = "mt-9";
 const h2Class =

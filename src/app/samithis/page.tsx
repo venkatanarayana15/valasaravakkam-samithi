@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SectionTitle from "@/components/SectionTitle";
+import JsonLd from "@/components/JsonLd";
 import { tenantApiBase } from "@/lib/tenants";
+import { pageMetadata, SITE_URL, WEBSITE_ID } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Find Your Samithi",
   description:
     "Browse every Sri Sathya Sai Seva Organisation samithi on this network — Love All, Serve All.",
-  alternates: { canonical: "/samithis" },
-};
+  path: "/samithis",
+  imageAlt: "Find your Samithi",
+});
 
 type DirectoryEntry = { slug: string; name: string; district: string };
 
@@ -37,8 +40,34 @@ async function getDirectory(): Promise<DirectoryEntry[]> {
 // `/` (nextplan.md D3) and Valasaravakkam moves to `/s/valasaravakkam`.
 export default async function SamithisDirectory() {
   const list = await getDirectory();
+  const graph = [
+    {
+      "@type": "CollectionPage",
+      "@id": `${SITE_URL}/samithis#page`,
+      name: "Find Your Samithi",
+      url: `${SITE_URL}/samithis`,
+      isPartOf: { "@id": WEBSITE_ID },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: "Samithis", item: `${SITE_URL}/samithis` },
+      ],
+    },
+    {
+      "@type": "ItemList",
+      itemListElement: list.map((s, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: s.name,
+        url: `${SITE_URL}/s/${s.slug}`,
+      })),
+    },
+  ];
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+      <JsonLd graph={graph} id="jsonld-samithis" />
       <label htmlFor="samithi-search" className="sr-only">
         Search samithis
       </label>

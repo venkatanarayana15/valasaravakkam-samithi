@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Accessibility",
   description:
     "Accessibility statement for the Valasaravakkam Samithi website, with the known limitations and how to report a barrier.",
-  alternates: { canonical: "/accessibility" },
-};
+  path: "/accessibility",
+  imageAlt: "Valasaravakkam Samithi accessibility statement",
+});
 
 export default function AccessibilityPage() {
   return (
