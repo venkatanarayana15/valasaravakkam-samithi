@@ -77,12 +77,12 @@ export function pageMetadata(input: {
   };
 }
 
-/** Brand palette for Search Console / manifest / og-image consistency. */
+/** Brand palette - must match globals.css theme-1 (manifest, og, theme-color). */
 export const BRAND = {
-  primary: "#1e64d8",
-  royal: "#3b93f7",
-  sky: "#38bdf8",
-  dark: "#0f172a",
+  primary: "#6B1F2A",
+  royal: "#0F766E",
+  sky: "#E67E22",
+  dark: "#2B2118",
 };
 
 export type JsonLdGraph = Record<string, unknown>[];
