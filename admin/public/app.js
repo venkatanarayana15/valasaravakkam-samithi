@@ -3429,6 +3429,13 @@ $("#sidebar-backdrop").addEventListener("click", () => {
   $("#sidebar").classList.remove("open");
   $("#sidebar-backdrop").classList.remove("visible");
 });
+const sidebarClose = $("#sidebar-close");
+if (sidebarClose) {
+  sidebarClose.addEventListener("click", () => {
+    $("#sidebar").classList.remove("open");
+    $("#sidebar-backdrop").classList.remove("visible");
+  });
+}
 $("#save-all").addEventListener("click", saveAll);
 
 // The publish bar appears whenever there are unsaved edits, so the

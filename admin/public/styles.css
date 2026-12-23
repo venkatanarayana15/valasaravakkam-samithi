@@ -5067,5 +5067,50 @@ body.auth-screen .login-shell { width: 100%; min-height: 100dvh; padding: 32px 2
   .site-map-actions { justify-content: flex-start; }
 }
 
+/* ---------- Mobile shell polish ---------- */
+/* The theme gives .search-box a flex layout; keep the icon in the flow so it
+   no longer overlaps the placeholder text. */
+.search-box .search-icon { position: static; left: auto; top: auto; transform: none; }
+
+.sidebar-close { display: none; }
+
+@media (max-width: 800px) {
+  /* The drawer must sit above the floating topbar, not behind it. */
+  .sidebar { z-index: 70; }
+  .sidebar-backdrop { z-index: 65; background: rgba(33, 20, 9, 0.55); }
+  .sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(243, 231, 207, 0.35);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f3e7cf;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .sidebar-close:hover { background: rgba(255, 255, 255, 0.18); }
+}
+
+@media (max-width: 760px) {
+  /* The sidebar already explains the publishing flow; drop the duplicate
+     strip so the dashboard starts with real content. */
+  .workflow-strip { display: none; }
+  /* Keep long collection rows scannable; the editor still shows the full text. */
+  .row-sub {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .collection-actions .btn-primary { margin-left: auto; }
+}
+
 
 
