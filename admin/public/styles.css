@@ -5149,3 +5149,137 @@ body:not(.is-dirty) #save-all { display: none; }
 .row-title { font-size: 14px; }
 .row-sub { font-size: 12.5px; line-height: 1.5; }
 .manage-card { padding: 16px 18px; }
+
+/* ================================================================
+   Design refresh v2 - calmer hierarchy, consistent surfaces
+   ================================================================ */
+
+/* ---- Topbar ---- */
+.topbar { margin: 12px 16px 0; padding: 8px 10px; border-radius: 16px; gap: 10px; }
+.topbar-breadcrumb { font-size: 13px; }
+.breadcrumb-current { font-size: 14.5px; }
+.palette-trigger { height: 38px; border-radius: 12px; }
+.topbar .btn { min-height: 38px; }
+.btn-quick-add { padding: 8px 14px; border-radius: 12px; font-size: 13px; }
+.btn-save { padding: 8px 14px; border-radius: 12px; font-size: 13px; }
+
+/* ---- Sidebar ---- */
+.sidebar { width: 276px; }
+.brand { padding: 18px 16px 14px; gap: 11px; }
+.brand-logo { width: 44px; height: 44px; }
+.brand h1 { font-size: 18.5px; }
+.brand-sub { font-size: 11px; }
+.sidebar-workflow {
+  margin: 12px 12px 2px; padding: 10px 12px 8px;
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+}
+.sidebar-workflow-title { font-size: 9px; letter-spacing: 0.14em; margin-bottom: 6px; }
+.sidebar-workflow ol { gap: 3px; }
+.sidebar-workflow li { font-size: 11.5px; gap: 8px; }
+.sidebar-workflow li b { width: 17px; height: 17px; font-size: 9.5px; }
+#nav { padding: 8px 10px 4px; }
+.nav-section-label { padding: 12px 9px 5px; font-size: 9.5px; letter-spacing: 0.14em; color: #e8a33d; }
+.nav-item { padding: 8px 10px; margin-bottom: 2px; border-radius: 10px; font-size: 13px; gap: 8px; }
+.nav-item:hover { transform: none; background: rgba(255, 255, 255, 0.06); }
+.nav-item.active {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(251, 191, 36, 0.25);
+  box-shadow: inset 3px 0 0 #f59e0b;
+  color: #fff7e8;
+}
+.nav-item.active .nav-num { color: #431407; background: #fbbf24; border-color: transparent; }
+.nav-item.active .count { color: #431407; background: #fde68a; border-color: transparent; }
+.nav-num { background: transparent; border-color: rgba(245, 158, 11, 0.22); font-size: 9px; padding: 1px 5px; }
+.nav-item .count { font-size: 10.5px; padding: 3px 7px; background: rgba(255, 255, 255, 0.06); }
+.sidebar-foot { padding: 10px 12px 14px; gap: 6px; }
+.live-source { padding: 7px 8px 7px 10px; border-radius: 10px; font-size: 11.5px; }
+.sidebar .btn-ghost { padding: 7px 9px; font-size: 12.5px; }
+.sidebar-shortcut-hint { display: none; }
+
+/* ---- Dashboard ---- */
+.dashboard-hero {
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #431407 0%, #7c2d12 45%, #b45309 85%, #d97706 130%);
+  box-shadow: 0 18px 34px -18px rgba(67, 20, 7, 0.55);
+}
+.dashboard-eyebrow { font-size: 9.5px; letter-spacing: 0.18em; }
+.dashboard-title { font-size: clamp(24px, 2.6vw, 31px); }
+.dashboard-sub { font-size: 13px; max-width: 520px; }
+.dash-stats { margin-top: 14px; gap: 7px; }
+.dash-stat { padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); }
+.dash-stat b { font-size: 20px; }
+.dash-stat span { font-size: 9.5px; }
+.dashboard-section-head { margin: 26px 0 10px; }
+.dashboard-section-title { font-size: 17px; letter-spacing: 0.04em; }
+.dashboard-section-sub { font-size: 12px; }
+.manage-grid { gap: 12px; }
+.manage-card { padding: 14px 16px; border-radius: 14px; gap: 12px; }
+.manage-icon { width: 42px; height: 42px; border-radius: 12px; font-size: 19px; }
+.manage-title { font-size: 15px; }
+.manage-hint { font-size: 12px; line-height: 1.45; }
+.manage-site { font-size: 10.5px; }
+
+/* ---- Collection page ---- */
+.collection-topbar { align-items: flex-start; gap: 12px; }
+.page-head { gap: 12px; margin-bottom: 0; }
+.page-head-icon { width: 40px; height: 40px; font-size: 19px; border-radius: 12px; }
+.page-head-title { font-size: clamp(22px, 2.4vw, 27px); }
+.page-head-sub { font-size: 12.5px; }
+.page-head-where { font-size: 10px; padding: 4px 10px; }
+.collection-actions { gap: 8px !important; }
+.collection-actions .btn { min-height: 34px; padding: 5px 11px; font-size: 12px; border-radius: 10px; }
+.toolbar { gap: 8px; padding: 10px 12px; border-radius: 12px; }
+.search-box { border-radius: 11px; padding-left: 11px; }
+.search-box input { font-size: 13px; }
+.filter-select { border-radius: 10px; padding: 7px 30px 7px 11px; }
+.results-count { font-size: 11px; padding: 4px 10px; }
+.grid { gap: 8px; }
+.row { border-radius: 12px; padding: 11px 13px; gap: 10px; }
+.row-title { font-size: 13.5px; }
+.row-sub { font-size: 12px; }
+.row-actions .btn { min-height: 30px; padding: 3px 9px; font-size: 11.5px; border-radius: 8px; }
+.tag { font-size: 10px; padding: 2px 8px; }
+
+/* ---- Editor ---- */
+.editor { border-radius: 18px; padding: 20px; max-width: 720px; }
+.editor-head { margin-bottom: 14px; padding-bottom: 12px; }
+.editor-head h3 { font-size: 20px; }
+.editor-subtitle { font-size: 11.5px; }
+.editor-icon { width: 38px; height: 38px; border-radius: 11px; font-size: 18px; }
+.editor-steps { gap: 6px; }
+.editor-step { font-size: 10.5px; padding: 4px 8px; }
+.form-section { margin-bottom: 16px; }
+.form-section-title { font-size: 10.5px; letter-spacing: 0.14em; }
+.field-grid { gap: 12px; }
+.field label { font-size: 11.5px; }
+.field-help { font-size: 11px; }
+.editor-actions {
+  position: sticky;
+  bottom: -20px;
+  z-index: 3;
+  margin: 16px -20px -20px;
+  padding: 12px 20px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+}
+.editor-actions .editor-hint { display: none; }
+.editor-aside { top: 16px; }
+
+/* ---- Mobile ---- */
+@media (max-width: 760px) {
+  .topbar { margin: 8px 8px 0; padding: 7px 8px; }
+  .collection-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .collection-actions .btn-primary { flex-basis: 100%; margin-left: 0 !important; }
+  .dashboard-hero { padding: 20px 18px; }
+  .editor { padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+  .editor-actions {
+    bottom: calc(-16px - env(safe-area-inset-bottom));
+    margin: 14px -14px calc(-16px - env(safe-area-inset-bottom));
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  }
+  .editor-steps { display: none; }
+}
