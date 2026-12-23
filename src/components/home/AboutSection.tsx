@@ -135,50 +135,50 @@ export default function AboutSection() {
                 <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
                   {[
                     {
-                      name: "Truth",
+                      id: "truth", name: "Truth",
                       sanskrit: "Sathyam",
                       line: "Speak the truth and be honest at home and in schoolwork.",
                       bar: "#0ea5e9",
                     },
                     {
-                      name: "Right Conduct",
+                      id: "right-conduct", name: "Right Conduct",
                       sanskrit: "Dharmam",
                       line: "Do what is right — be helpful, punctual and responsible.",
                       bar: "#E67E22",
                     },
                     {
-                      name: "Peace",
+                      id: "peace", name: "Peace",
                       sanskrit: "Shanthi",
                       line: "Stay calm, think before reacting, and keep a quiet mind.",
                       bar: "#0F766E",
                     },
                     {
-                      name: "Love",
+                      id: "love", name: "Love",
                       sanskrit: "Prema",
                       line: "Be kind and caring to family, friends and everyone around you.",
                       bar: "#be123c",
                     },
                     {
-                      name: "Non-Violence",
+                      id: "non-violence", name: "Non-Violence",
                       sanskrit: "Ahimsa",
                       line: "Never hurt, in words or actions, any person or living being.",
                       bar: "#6B1F2A",
                     },
                   ].map((value) => (
                     <li
-                      key={value.name}
+                      key={value.id}
                       className="overflow-hidden rounded-xl border border-amber-900/10 bg-white/80 dark:border-white/10 dark:bg-white/[0.04]"
                     >
                       <span aria-hidden="true" className="block h-1.5 w-full" style={{ background: value.bar }} />
                       <div className="p-3">
                         <p className="font-display text-[15px] font-bold leading-tight text-[#2B2118] dark:text-slate-100">
-                          {value.name}
+                          {copy(content, `home.about.value.${value.id}.title`, value.name)}
                         </p>
                         <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a6d12] dark:text-amber-300">
                           {value.sanskrit}
                         </p>
                         <p className="mt-1.5 text-xs leading-relaxed text-[#5c4f42] dark:text-slate-300">
-                          {value.line}
+                          {copy(content, `home.about.value.${value.id}.line`, value.line)}
                         </p>
                       </div>
                     </li>

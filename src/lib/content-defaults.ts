@@ -56,6 +56,25 @@ export const contentDefaults: Record<string, string> = {
     "Everyone is welcome to be part of this loving and spiritual journey. Whether through seva, devotion, or learning, the Samithi offers opportunities for all to grow and serve together.",
   "home.about.values": "The Five Human Values",
 
+  "home.about.value.truth.title": "Truth",
+  "home.about.value.truth.line": "Speak the truth and be honest at home and in schoolwork.",
+  "home.about.value.right-conduct.title": "Right Conduct",
+  "home.about.value.right-conduct.line": "Do what is right — be helpful, punctual and responsible.",
+  "home.about.value.peace.title": "Peace",
+  "home.about.value.peace.line": "Stay calm, think before reacting, and keep a quiet mind.",
+  "home.about.value.love.title": "Love",
+  "home.about.value.love.line": "Be kind and caring to family, friends and everyone around you.",
+  "home.about.value.non-violence.title": "Non-Violence",
+  "home.about.value.non-violence.line": "Never hurt, in words or actions, any person or living being.",
+
+  "home.balvikas.bullet.1": "Character, confidence and concentration",
+  "home.balvikas.bullet.2": "Three friendly age groups",
+  "home.balvikas.bullet.3": "Parents are welcome to observe",
+  "home.balvikas.bullet.4": "Everything is completely free",
+  "home.balvikas.excellence.title": "Blossoming Human Excellence in Children",
+  "home.balvikas.excellence.text":
+    "Truth, Right Conduct, Peace, Love and Non-Violence are practised at home, in school and with friends.",
+
   "home.footer.note":
     "Open to all for bhajans, Balvikas and seva activities. Please confirm timings on festival days.",
 

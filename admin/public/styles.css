@@ -5024,5 +5024,48 @@ body.auth-screen .login-shell { width: 100%; min-height: 100dvh; padding: 32px 2
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+/* ---------- Editing guidance ---------- */
+.site-map {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 6px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.site-map-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.site-map-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.site-map-section { font-weight: 800; font-size: 13.5px; color: var(--text); }
+.site-map-where { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+.site-map-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex: none; }
+.site-map-actions .btn { min-height: 32px; padding: 5px 10px; font-size: 11.5px; border-radius: 9px; }
+
+.edit-guide {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0 4px;
+  padding: 13px 15px;
+  border: 1px dashed rgba(245, 158, 11, 0.45);
+  border-radius: 14px;
+  background: rgba(245, 158, 11, 0.08);
+}
+.edit-guide-icon { font-size: 17px; line-height: 1.2; }
+.edit-guide-body { min-width: 0; display: grid; gap: 4px; }
+.edit-guide-body p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.edit-guide-body strong { color: var(--text); font-weight: 800; }
+
+@media (max-width: 760px) {
+  .site-map { grid-template-columns: 1fr; }
+  .site-map-row { flex-direction: column; align-items: stretch; }
+  .site-map-actions { justify-content: flex-start; }
+}
+
 
 

@@ -70,11 +70,64 @@ const COLLECTIONS = [
   { name: "about", label: "About Content", addLabel: "Add About Section", icon: "📄", group: "Website content", hint: "Core-activity text shown in the About section.", site: "Home → About" },
   { name: "content", label: "Page Content", addLabel: "Add Text Override", icon: "✏️", group: "Website content", hint: "Headings, descriptions and button labels shown across the public site.", site: "Every page" },
   { name: "stats", label: "Counters & Stats", addLabel: "Add Counter", icon: "📊", group: "Numbers", hint: "The four counters under the hero.", site: "Home → hero counters" },
-  { name: "activities", label: "Activity Levels", addLabel: "Add Activity Level", icon: "📈", group: "Numbers", hint: "Percentage bars. The section hides itself when empty.", site: "Home → Activities Level" },
+  { name: "activities", label: "Activity Levels", addLabel: "Add Activity Level", icon: "📈", group: "Numbers", hint: "Legacy percentage data. The bar section is not shown on the current homepage.", site: "Not published" },
   { name: "members", label: "Members", addLabel: "Add Member", icon: "🧑‍🤝‍🧑", group: "People", hint: "Internal member records. Never shown on the public site.", site: "Private" },
   { name: "balvikas", label: "Balvikas Children", addLabel: "Add Child Record", icon: "🧒", group: "People", hint: "Internal children records. Never shown on the public site.", site: "Private" },
   { name: "siteconfig", label: "Site Settings", addLabel: "Edit Site Settings", icon: "⚙️", group: "Settings", hint: "Name, address, phone, email, map, social links and navigation.", site: "Header, footer and contact" },
 ];
+
+// Every Page Content key the website reads, grouped by where it appears.
+// The list only powers suggestions and labels - keys stay free text, so new
+// ones can be added without changing the admin.
+const CONTENT_CATALOG = [
+  ["Hero", [["home.hero.welcome", "Welcome line"], ["home.hero.summary", "Intro paragraph"], ["home.hero.cta.primary", "Main button"], ["home.hero.cta.secondary", "Balvikas button"], ["home.hero.trust.location", "Location chip"], ["home.hero.trust.free", "Free chip"], ["home.hero.trust.welcome", "Welcome chip"]]],
+  ["Upcoming Events", [["home.events.eyebrow", "Eyebrow"], ["home.events.title", "Title"], ["home.events.description", "Description"]]],
+  ["Regular Activities", [["home.services.eyebrow", "Eyebrow"], ["home.services.title", "Title"], ["home.services.description", "Description"]]],
+  ["This Week", [["home.thisweek.eyebrow", "Eyebrow"], ["home.thisweek.title", "Title"], ["home.thisweek.description", "Description"]]],
+  ["Memories", [["home.memories.eyebrow", "Eyebrow"], ["home.memories.title", "Title"], ["home.memories.cta", "Gallery button"]]],
+  ["Balvikas highlight", [["home.balvikas.eyebrow", "Eyebrow"], ["home.balvikas.title", "Title"], ["home.balvikas.description", "Description"], ["home.balvikas.cta", "Button"], ["home.balvikas.bullet.1", "Bullet 1"], ["home.balvikas.bullet.2", "Bullet 2"], ["home.balvikas.bullet.3", "Bullet 3"], ["home.balvikas.bullet.4", "Bullet 4"], ["home.balvikas.excellence.title", "Excellence card title"], ["home.balvikas.excellence.text", "Excellence card text"]]],
+  ["Coordinators", [["home.coordinators.eyebrow", "Eyebrow"], ["home.coordinators.title", "Title"], ["home.coordinators.description", "Description"]]],
+  ["Contact", [["home.contact.eyebrow", "Eyebrow"], ["home.contact.title", "Title"], ["home.contact.description", "Description"]]],
+  ["About", [["home.about.title", "Title"], ["home.about.intro", "Intro paragraph"], ["home.about.mission", "Mission"], ["home.about.join", "Join-in paragraph"], ["home.about.values", "Values heading"], ["home.about.value.truth.title", "Truth · title"], ["home.about.value.truth.line", "Truth · line"], ["home.about.value.right-conduct.title", "Right Conduct · title"], ["home.about.value.right-conduct.line", "Right Conduct · line"], ["home.about.value.peace.title", "Peace · title"], ["home.about.value.peace.line", "Peace · line"], ["home.about.value.love.title", "Love · title"], ["home.about.value.love.line", "Love · line"], ["home.about.value.non-violence.title", "Non-Violence · title"], ["home.about.value.non-violence.line", "Non-Violence · line"]]],
+  ["Footer", [["home.footer.note", "Footer note"]]],
+  ["Gallery page", [["gallery.index.eyebrow", "Eyebrow"], ["gallery.index.title", "Title"], ["gallery.index.description", "Description"]]],
+].map(([group, keys]) => ({ group, keys: keys.map(([key, label]) => ({ key, label })) }));
+
+const CONTENT_INDEX = CONTENT_CATALOG.flatMap((g) => g.keys.map((k) => ({ ...k, group: g.group })));
+const contentInfo = (key) => CONTENT_INDEX.find((e) => e.key === key) || null;
+const CONTENT_KEY_SUGGESTIONS = CONTENT_INDEX.map((e) => ({ value: e.key, label: `${e.group} · ${e.label}` }));
+
+// Homepage order -> the admin sections that control each block. Rendered on
+// the dashboard so an admin can start from "where does this appear?".
+const WEBSITE_MAP = [
+  { section: "Hero & welcome", where: "Samithi name, tagline, welcome text and buttons", targets: ["siteconfig", "content"] },
+  { section: "This Week", where: "Recurring activities and dated programmes", targets: ["services", "events"] },
+  { section: "Upcoming Events", where: "Festival banner and event cards", targets: ["events"] },
+  { section: "Regular Activities", where: "The activity cards and their descriptions", targets: ["services"] },
+  { section: "Balvikas highlight", where: "Teaser text and its button", targets: ["content"] },
+  { section: "About & Five Values", where: "Story, mission, activity points and values", targets: ["about", "content"] },
+  { section: "Memories", where: "Homepage photo strip", targets: ["homegallery"] },
+  { section: "Coordinators", where: "The seva council members", targets: ["coordinators"] },
+  { section: "Counters", where: "Numbers shown below Coordinators", targets: ["stats"] },
+  { section: "Contact", where: "Phone, email, map, form and FAQ", targets: ["siteconfig", "content"] },
+  { section: "Footer", where: "Footer note, social links and navigation", targets: ["siteconfig", "content"] },
+];
+
+// One-line guidance shown at the top of each collection page.
+const EDIT_TIPS = {
+  events: "Past events hide themselves automatically. For a multi-day programme, set Ends to the last day so the full range is shown.",
+  services: "The recurring schedule (day, time, venue) is what powers the This Week list.",
+  coordinators: "A photo is optional; name and role are what visitors see first.",
+  gallery: "The album with the most photos becomes the featured album on the gallery page.",
+  homegallery: "These photos form the Memories strip. Keep captions short.",
+  about: "Each point appears in the About section; the heading is shown above them.",
+  stats: "Counters appear under the Coordinators section on the homepage.",
+  activities: "Legacy data. The percentage-bar section was removed from the homepage, so these rows are not published anywhere.",
+  content: "Override any heading or paragraph. Leave a value blank (or delete the row) to use the built-in text.",
+  siteconfig: "Identity, contact details, social links and the navigation order for the whole site.",
+  members: "Private records - never shown on the public website.",
+  balvikas: "Private child records - never shown on the public website.",
+};
 
 // Pseudo-views: rendered by dedicated screens, never saved as collections.
 const PSEUDO_VIEWS = [
@@ -676,6 +729,40 @@ function renderDashboard(view) {
     )
   );
 
+  view.append(dashboardSection("Where to edit what", "Follow the homepage from top to bottom."));
+  const siteMap = el("div", { class: "site-map" });
+  for (const row of WEBSITE_MAP) {
+    const targets = row.targets.map((n) => findView(n)).filter(Boolean);
+    siteMap.append(
+      el(
+        "div",
+        { class: "site-map-row" },
+        el(
+          "div",
+          { class: "site-map-text" },
+          el("span", { class: "site-map-section" }, row.section),
+          el("span", { class: "site-map-where" }, row.where)
+        ),
+        el(
+          "div",
+          { class: "site-map-actions" },
+          ...targets.map((t, i) =>
+            el(
+              "button",
+              {
+                type: "button",
+                class: `btn btn-sm ${i === 0 ? "btn-primary" : "btn-ghost"}`,
+                onclick: () => selectCollection(t.name),
+              },
+              t.label
+            )
+          )
+        )
+      )
+    );
+  }
+  view.append(siteMap);
+
   view.append(dashboardSection("Website content", "These sections are visible to visitors."));
   const contentGrid = el("div", { class: "manage-grid" });
   for (const name of ["events", "services", "coordinators", "gallery", "homegallery", "about"]) {
@@ -953,6 +1040,24 @@ function renderCollection(view, name, meta) {
     )
   );
 
+  const tip = EDIT_TIPS[name];
+  if (meta.hint || meta.site || tip) {
+    card.append(
+      el(
+        "div",
+        { class: "edit-guide" },
+        el("span", { class: "edit-guide-icon", "aria-hidden": "true" }, "💡"),
+        el(
+          "div",
+          { class: "edit-guide-body" },
+          meta.hint ? el("p", null, el("strong", null, "What this changes: "), meta.hint) : null,
+          meta.site ? el("p", null, el("strong", null, "Where it appears: "), meta.site) : null,
+          tip ? el("p", null, el("strong", null, "Tip: "), tip) : null
+        )
+      )
+    );
+  }
+
   card.append(bulkToolbar);
 
   // Search & filter toolbar (only show if there are items)
@@ -1204,6 +1309,10 @@ function itemTags(name, item) {
     tags.push({ text: `${item.value}%`, tone: "muted" });
   } else if (name === "homegallery") {
     tags.push({ text: "Homepage memory", tone: "muted" });
+  } else if (name === "content") {
+    const info = contentInfo(item.key);
+    tags.push({ text: info ? info.group : "Custom key", tone: info ? "muted" : "warn" });
+    tags.push({ text: item.value ? "Override" : "Uses default", tone: item.value ? "ok" : "muted" });
   }
   return tags;
 }
@@ -2036,6 +2145,21 @@ function renderField(name, key, value, def = {}) {
       break;
     default:
       input = el("input", { ...common, type: "text", value: value ?? "" });
+      if (Array.isArray(def.datalist)) {
+        const listId = `${id}-suggestions`;
+        input.setAttribute("list", listId);
+        field.append(
+          el(
+            "datalist",
+            { id: listId },
+            ...def.datalist.map((o) => {
+              const v = typeof o === "string" ? o : o.value;
+              const l = typeof o === "string" ? "" : o.label || "";
+              return el("option", { value: v }, l || null);
+            })
+          )
+        );
+      }
   }
 
   field.append(input);
@@ -2751,7 +2875,7 @@ const SCHEMA = {
     intro: "Override a heading, paragraph or button label shown on the public site. Leave the value blank to fall back to the built-in text.",
     groups: [{ title: "Text", fields: ["key", "value"] }],
     fields: {
-      key: { label: "Content key", placeholder: "e.g. home.hero.summary", help: "The dotted id of the text, listed in the site's content defaults." },
+      key: { label: "Content key", datalist: CONTENT_KEY_SUGGESTIONS, help: "Pick a suggestion or type your own key. Blank values fall back to the built-in text." },
       value: { label: "Text", type: "textarea", rows: 4, placeholder: "The text shown on the site" },
     },
   },

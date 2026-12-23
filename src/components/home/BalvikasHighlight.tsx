@@ -49,10 +49,10 @@ export default function BalvikasHighlight() {
                 </p>
                 <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
                   {[
-                    "Character, confidence and concentration",
-                    "Three friendly age groups",
-                    "Parents are welcome to observe",
-                    "Everything is completely free",
+                    copy(content, "home.balvikas.bullet.1", "Character, confidence and concentration"),
+                    copy(content, "home.balvikas.bullet.2", "Three friendly age groups"),
+                    copy(content, "home.balvikas.bullet.3", "Parents are welcome to observe"),
+                    copy(content, "home.balvikas.bullet.4", "Everything is completely free"),
                   ].map((line) => (
                     <li key={line} className="flex gap-2 text-[15px] text-[#3f5a54] dark:text-teal-100/85">
                       <BsCheck2Circle
@@ -82,11 +82,14 @@ export default function BalvikasHighlight() {
                   <BsMortarboard aria-hidden="true" />
                 </span>
                 <p className="mt-3 font-display text-xl font-bold leading-snug text-[#123f3b] dark:text-teal-50">
-                  Blossoming Human Excellence in Children
+                  {copy(content, "home.balvikas.excellence.title", "Blossoming Human Excellence in Children")}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-[#4b645f] dark:text-teal-100/70">
-                  Truth, Right Conduct, Peace, Love and Non-Violence are practised at home, in
-                  school and with friends.
+                  {copy(
+                    content,
+                    "home.balvikas.excellence.text",
+                    "Truth, Right Conduct, Peace, Love and Non-Violence are practised at home, in school and with friends.",
+                  )}
                 </p>
                 <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
                   {[
