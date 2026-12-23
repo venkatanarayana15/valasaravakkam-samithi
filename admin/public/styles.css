@@ -6281,3 +6281,67 @@ input[type="checkbox"] { accent-color: #6b1f2a; }
 .toast { background: #2b2118; border-color: #4a3a28; border-left-color: #c9a227; }
 .toast.ok { border-left-color: #34d399; }
 .toast.err { background: #7f1d1d; border-color: #991b1b; border-left-color: #f87171; }
+
+/* ================================================================
+   Button positions v6 - consistent placement for every cluster
+   ================================================================ */
+
+/* Topbar: fixed right cluster, nothing shifts when Save activates */
+.topbar-right { align-items: center; gap: 8px; flex: none; }
+.quick-add-wrap { display: flex; align-items: center; }
+body:not(.is-dirty) #save-all {
+  display: inline-flex;
+  opacity: 0.45;
+  pointer-events: none;
+}
+.save-state { min-width: 104px; text-align: right; }
+@media (max-width: 760px) {
+  .save-state { display: none; }
+}
+
+/* Dashboard hero: action flows under the stats, left-aligned */
+.dashboard-hero { display: block; }
+.dashboard-hero-copy { max-width: 680px; }
+.dashboard-hero-btn { margin-top: 18px; }
+
+/* Site-map action buttons: uniform width, right-aligned cluster */
+.site-map-actions { align-items: center; }
+.site-map-actions .btn { min-width: 116px; justify-content: center; flex: none; }
+
+/* Manage cards: arrow pinned to the bottom-right corner */
+.manage-arrow { position: absolute; right: 14px; bottom: 14px; }
+
+/* Collection header actions: right-aligned on desktop */
+.collection-topbar { align-items: flex-start; }
+.collection-actions { justify-content: flex-end; align-items: center; margin-left: auto; }
+.bulk-toolbar { justify-content: space-between; }
+.bulk-actions { display: flex; gap: 8px; margin-left: auto; flex: none; }
+
+/* Row actions: fixed right cluster, uniform Edit width */
+.row-actions { margin-left: auto; }
+.row-actions .btn { min-width: 66px; justify-content: center; }
+.row-actions .row-delete { min-width: 34px; padding-left: 4px; padding-right: 4px; }
+
+/* Editor actions: Cancel/Save pinned right with equal presence */
+.editor-actions { justify-content: flex-end; align-items: center; }
+.editor-actions .btn { min-width: 108px; justify-content: center; flex: none; }
+
+/* Publish bar: actions pinned right, uniform width */
+.publish-bar-actions { align-items: center; }
+.publish-bar-actions .btn { min-width: 128px; justify-content: center; flex: none; }
+
+@media (max-width: 760px) {
+  /* Collection actions: secondary buttons inline, primary full-width below */
+  .collection-topbar .collection-actions { flex: 1 1 100%; justify-content: flex-start; margin-left: 0; }
+  .collection-actions .btn-primary { flex: 1 1 100%; order: 5; }
+  /* Editor actions: equal halves on phones */
+  .editor-actions .btn { flex: 1 1 0; min-width: 0; }
+  /* Publish bar: text on its own line, buttons share the next row */
+  .publish-bar { flex-wrap: wrap; }
+  .publish-bar-text { flex: 1 1 100%; }
+  .publish-bar-actions { flex: 1 1 100%; }
+  .publish-bar-actions .btn { flex: 1 1 0; min-width: 0; }
+  /* Row actions keep a compact, right-aligned cluster */
+  .row-actions .btn { min-width: 58px; }
+  .row-actions .row-delete { min-width: 34px; }
+}
