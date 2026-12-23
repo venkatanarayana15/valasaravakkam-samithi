@@ -85,6 +85,12 @@ Artifacts (traces, videos, HTML report) land in gitignored `qa-runs/`.
    captured once per open, not per navigation.
 5. **JSON-LD hardening** — `<`/`>`/U+2028/2029 now unicode-escaped so CMS text
    cannot break out of the JSON-LD script tag.
+6. **Next.js RCE advisory** — `npm audit` reported a critical unauthenticated
+   RCE affecting Next 16.3.0. Upgraded `next` and `eslint-config-next` to
+   16.5.3 and re-ran the build, typecheck and full unit suite.
+7. **PII seed files tracked in git** — `admin/data/members.json` and
+   `admin/data/balvikas.json` were committed (empty at the time, but future
+   records would have leaked). Untracked; `admin/data/` stays ignored.
 
 ## Implemented controls
 

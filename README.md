@@ -15,6 +15,11 @@ npm run dev          # site on :3000
 cd admin && node server.mjs   # CMS API on :3001
 ```
 
+> **Switching between Windows and WSL/Linux?** `node_modules` contains
+> platform-specific native binaries (Tailwind/lightningcss, sharp). If you move
+> the checkout between operating systems, delete `node_modules` and run
+> `npm ci` again inside the OS you are actually using.
+
 Open http://localhost:3000. Without the admin server running, the site falls
 back to built-in static content automatically.
 
