@@ -697,38 +697,8 @@ function renderDashboard(view) {
     )
   );
 
-  view.append(
-    el(
-      "div",
-      { class: "workflow-strip", "aria-label": "Publishing workflow" },
-      el(
-        "div",
-        { class: "workflow-step" },
-        el("span", { class: "workflow-num" }, "1"),
-        el("div", null, el("strong", null, "Pick a section"), el("p", null, "Events, services, photos, people…"))
-      ),
-      el("span", { class: "workflow-arrow", "aria-hidden": "true" }, "→"),
-      el(
-        "div",
-        { class: "workflow-step" },
-        el("span", { class: "workflow-num" }, "2"),
-        el("div", null, el("strong", null, "Edit & preview"), el("p", null, "See exactly how it looks on the site."))
-      ),
-      el("span", { class: "workflow-arrow", "aria-hidden": "true" }, "→"),
-      el(
-        "div",
-        { class: "workflow-step" },
-        el("span", { class: "workflow-num" }, "3"),
-        el(
-          "div",
-          null,
-          el("strong", null, "Save & publish"),
-          el("p", null, "The bottom bar appears — or press Ctrl+S.")
-        )
-      )
-    )
-  );
-
+  // The sidebar already explains the publishing flow; the dashboard goes
+  // straight to "where to edit what".
   view.append(dashboardSection("Where to edit what", "Follow the homepage from top to bottom."));
   const siteMap = el("div", { class: "site-map" });
   for (const row of WEBSITE_MAP) {

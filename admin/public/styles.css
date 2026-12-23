@@ -5114,3 +5114,38 @@ body.auth-screen .login-shell { width: 100%; min-height: 100dvh; padding: 32px 2
 
 
 
+
+/* ---------- Layout refinement ---------- */
+/* The publish bar owns the save action while there are drafts. */
+body:not(.is-dirty) #save-all { display: none; }
+
+.dashboard-hero { padding: 26px 28px; border-radius: 22px; }
+.dashboard-title { font-size: clamp(26px, 3vw, 34px); }
+.dashboard-sub { max-width: 560px; font-size: 13.5px; line-height: 1.55; }
+.dash-stats { gap: 8px; margin-top: 16px; }
+.dash-stat {
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.dash-stat b { font-size: 22px; }
+.dash-stat span { font-size: 10px; letter-spacing: 0.08em; }
+.dashboard-hero-btn { align-self: flex-start; }
+
+.page-head-icon { width: 42px; height: 42px; font-size: 20px; border-radius: 13px; }
+.page-head-title { font-size: clamp(24px, 2.6vw, 30px); }
+.collection-topbar { gap: 14px; }
+.edit-guide { padding: 11px 14px; border-radius: 12px; }
+.edit-guide-body p { font-size: 12px; }
+
+.site-map { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.site-map-row { padding: 10px 12px; border-radius: 12px; }
+.site-map-section { font-size: 13px; }
+.site-map-where { font-size: 11px; }
+.site-map-actions .btn { min-height: 30px; padding: 4px 9px; font-size: 11px; }
+
+.row { padding: 12px 14px; }
+.row-title { font-size: 14px; }
+.row-sub { font-size: 12.5px; line-height: 1.5; }
+.manage-card { padding: 16px 18px; }
